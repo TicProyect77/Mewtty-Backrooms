@@ -78,7 +78,7 @@ button.small{font-size:20px;min-height:40px;padding:4px 14px}
 .cfggrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .cfggrid section{display:grid;gap:10px;align-content:start}
 #chatLog{height:230px;overflow-y:auto;background:rgba(0,0,0,.45);border:1px solid rgba(243,236,200,.3);padding:8px 10px;font-size:15px}
-#chatLog p{margin:0 0 4px}#chatLog .sys{color:#cfc59a;font-style:italic}#chatLog .me b{color:var(--y)}
+#chatLog p{margin:0 0 4px}#chatLog .other b{color:#9fd3ff}#chatLog .sys{color:#cfc59a;font-style:italic}#chatLog .me b{color:var(--y)}
 #chatForm{flex-wrap:nowrap}#chatIn{flex:1;font:inherit;font-size:16px;background:#221d0c;color:var(--ink);border:1px solid rgba(243,236,200,.4);min-height:44px;padding:4px 10px}
 #chatSend{font-size:22px;min-height:44px;padding:4px 14px}
 body.mobile .pc-only,body:not(.mobile) .mob-only{display:none}
@@ -1257,7 +1257,8 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
       Au.onAuthStateChanged(NET.F.auth,u=>{NET.user=u?{id:u.uid,name:(u.displayName||(u.email||'Jugador').split('@')[0]).slice(0,24)}:null;
         if(u){const F=NET.F,r=F.ref(F.db,'users/'+u.uid);F.get(r).then(sn=>{const v=sn.val()||{};if(v.display){NET.user.name=v.display;$('whoAmI').textContent='';$('myName').value=v.display}else $('myName').value=NET.user.name;
             return F.update(r,{google:(u.displayName||'').slice(0,40),email:u.email||'',lastSeen:F.serverTimestamp(),...(sn.exists()?{}:{created:F.serverTimestamp()})})}).catch(()=>{});
-          if(!$('scLogin').hidden){showMenu('scLobby');refreshRooms()}}});
+          if(!$('scLogin').hidden){showMenu('scLobby');refreshRooms()}}
+        chatJoin(u?'_lobby':null)});
     }catch(e){NET.available=false}
   },
   async signIn(){
@@ -1274,7 +1275,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
   async createRoom(name,max){const F=NET.F,u=NET.user,rr=F.push(F.ref(F.db,'rooms')),id=rr.key;
     // primero la sala; los avisos de desconexión se validan al registrarlos, así que van después
     await F.set(rr,{name:name.slice(0,24),host:u.id,hostName:u.name,max,created:F.serverTimestamp(),round:0,seed:0,playing:false,players:{[u.id]:{name:u.name,char:pick}}});
-    await F.onDisconnect(F.ref(F.db,'game/'+id)).remove().catch(()=>{});await F.onDisconnect(rr).remove().catch(()=>{});
+    await F.onDisconnect(F.ref(F.db,'game/'+id)).remove().catch(()=>{});await F.onDisconnect(F.ref(F.db,'chat/'+id)).remove().catch(()=>{});await F.onDisconnect(rr).remove().catch(()=>{});
     NET.watch(id)},
   async joinRoom(id){const F=NET.F,u=NET.user,sn=await F.get(F.ref(F.db,'rooms/'+id));const r=sn.val();
     if(!r)throw new Error('La sala ya no existe.');if(Object.keys(r.players||{}).length>=(r.max||4))throw new Error('La sala está llena.');
@@ -1283,9 +1284,11 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
     await F.onDisconnect(pr).remove().catch(()=>{});await F.onDisconnect(F.ref(F.db,'game/'+id+'/p/'+u.id)).remove().catch(()=>{});NET.watch(id)},
   watch(id){const F=NET.F;NET.unsub.forEach(f=>f());NET.unsub=[];
     NET.unsub.push(F.onValue(F.ref(F.db,'rooms/'+id),sn=>{const r=sn.val();
-      if(!r||!r.players||!r.players[NET.user.id]){const was=NET.room;NET.room=null;if(was)roomGone(was);return}
+      if(!r||!r.players||!r.players[NET.user.id]){const was=NET.room;NET.room=null;if(was){roomGone(was);chatJoin('_lobby')}return}
+      if(!NET.room||NET.room.id!==id)chatJoin(id);
       NET.room={id,...r,players:Object.entries(r.players).map(([pid,p])=>({id:pid,...p}))};NET.onRoom&&NET.onRoom(NET.room)}))},
-  async leaveRoom(){const F=NET.F,r=NET.room;NET.unsub.forEach(f=>f());NET.unsub=[];netStop();NET.room=null;if(!F||!r)return;
+  async leaveRoom(){const F=NET.F,r=NET.room;NET.unsub.forEach(f=>f());NET.unsub=[];netStop();NET.room=null;if(!F||!r)return;chatJoin('_lobby');
+    if(r.host===NET.user.id)F.remove(F.ref(F.db,'chat/'+r.id)).catch(()=>{});
     if(r.host===NET.user.id){await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});await F.remove(F.ref(F.db,'rooms/'+r.id)).catch(()=>{})}
     else{await F.remove(F.ref(F.db,'game/'+r.id+'/p/'+NET.user.id)).catch(()=>{});await F.remove(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id)).catch(()=>{})}},
   async startGame(){const F=NET.F,r=NET.room;if(!r||r.host!==NET.user.id)return;
@@ -1441,11 +1444,24 @@ let pendingAdj=false;
 function chatLine(html,cls){const p=document.createElement('p');p.className=cls;p.innerHTML=html;const l=$('chatLog');l.appendChild(p);l.scrollTop=l.scrollHeight}
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chatSys(t){chatLine(esc(t),'sys')}
-chatSys('El chat con otros jugadores llegará más adelante. Escribe /ayuda para ver los comandos.');
+chatSys('Entra en línea (JUGAR → EN LÍNEA) para hablar con otros jugadores. Escribe /ayuda para ver los comandos.');
+/* chat en línea: general ('_lobby') fuera de las salas y uno propio dentro de cada sala */
+let chatCh=null,chatOff=null;
+function chatJoin(ch){
+  if(ch===chatCh)return;if(chatOff){try{chatOff()}catch(e){}chatOff=null}chatCh=ch;
+  if(!ch||!NET.F)return;const F=NET.F,t0=Date.now()-10*60e3;
+  chatSys(ch==='_lobby'?'Estás en el chat general.':'Estás en el chat de la sala.');
+  chatOff=F.onChildAdded(F.query(F.ref(F.db,'chat/'+ch),F.limitToLast(30)),sn=>{const m=sn.val();if(!m||typeof m.t!=='string')return;if(ch!==chatCh)return;if((m.ts||0)<t0&&ch==='_lobby')return;
+    const mine=NET.user&&m.u===NET.user.id;chatLine('<b>'+esc(mine?'Tú':String(m.nm||'Jugador').slice(0,20))+':</b> '+esc(m.t.slice(0,200)),mine?'me':'other');
+    if(!mine&&$('chatPanel').hidden&&$('cfg').hidden&&state==='play')msg((m.nm||'Jugador')+': '+m.t.slice(0,80),3)});
+}
+function chatSend(t){const F=NET.F;F.push(F.ref(F.db,'chat/'+chatCh),{u:NET.user.id,nm:NET.user.name,t:t.slice(0,200),ts:F.serverTimestamp()}).catch(e=>chatSys('No se pudo enviar ('+(e.code||e.message)+').'))}
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';
-  chatLine('<b>Tú:</b> '+esc(t),'me');
-  if(t[0]==='/'){const k=t.slice(1).split(/\s+/)[0].toLowerCase();if(CMDS[k])CMDS[k].f();else chatSys('No existe el comando /'+t.slice(1).split(/\s+/)[0]+'. Escribe /ayuda.')}
-  else chatSys('Nadie más está conectado todavía.');});
+  const online=!!(NET.user&&chatCh&&t[0]!=='/');
+  if(!online)chatLine('<b>Tú:</b> '+esc(t),'me');
+  if(online)chatSend(t);
+  else if(t[0]==='/'){const k=t.slice(1).split(/\s+/)[0].toLowerCase();if(CMDS[k])CMDS[k].f();else chatSys('No existe el comando /'+t.slice(1).split(/\s+/)[0]+'. Escribe /ayuda.')}
+  else chatSys('Para hablar con otros jugadores entra en línea con tu cuenta de Google.');});
 $('chatIn').addEventListener('keydown',e=>e.stopPropagation());$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 // en el móvil los botones reaccionan al tocar (pointerdown), así se pueden pulsar mientras mueves el joystick
 const tap=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});b.addEventListener('click',e=>e.preventDefault())};
