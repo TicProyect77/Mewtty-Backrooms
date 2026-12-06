@@ -109,7 +109,12 @@ body.mobile .keys{font-size:13px}
 .cedbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
 .cedbar button{font:13px/1 "Courier Prime",monospace;min-height:32px;min-width:34px;padding:2px 8px;background:rgba(0,0,0,.5);color:var(--ink);outline:1px solid rgba(243,236,200,.35)}
 .cedbar button.on{background:rgba(232,212,122,.85);color:#1a1606}
-.cedbar .sep{width:8px}
+.cedbar button.rot{background:rgba(197,140,255,.25);outline-color:#c58cff}.cedbar button.rot b{color:#fff;margin-left:4px}
+#cedFloorTag{font:bold 12px/1 "Courier Prime",monospace;letter-spacing:.1em;padding:5px 8px;margin-bottom:4px;background:rgba(74,66,38,.8);display:inline-block}
+#cedFloorTag.up{background:rgba(110,70,160,.85);color:#fff}
+.cedfloors{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cedfloors button{font:bold 14px/1.1 "Courier Prime",monospace;min-height:42px;background:rgba(0,0,0,.5);color:var(--ink);outline:1px solid rgba(243,236,200,.4)}
+.cedfloors button.on{background:rgba(232,212,122,.9);color:#1a1606}.cedfloors #cedF1.on{background:rgba(160,110,230,.95);color:#fff}
 .cedhint{margin:6px 0 0;font-size:12px;opacity:.7}
 .cedside{flex:1 1 300px;max-width:430px;display:grid;gap:8px;align-content:start}
 .cedside select,.cedside input,#cedName{font:inherit;font-size:14px;background:#221d0c;color:var(--ink);border:1px solid rgba(243,236,200,.4);min-height:34px;padding:2px 6px}
@@ -126,6 +131,8 @@ details.ccat summary small{font-weight:normal;opacity:.6;letter-spacing:0}
 .ctool i{width:16px;height:16px;flex:none;border:1px solid rgba(255,255,255,.25)}.ctool.on{outline:2px solid var(--y);background:rgba(232,212,122,.18)}
 .ctool.act{background:rgba(232,212,122,.08);font-style:italic}
 .cedchk{font-size:13px}#cedTxt{width:100%;height:80px;font-size:11px;background:#000;color:var(--ink)}
+#testF{position:fixed;left:10px;top:112px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(60,30,90,.7);color:#fff;outline:1px solid #c58cff}
+#testF[hidden]{display:none}
 body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12px;padding:6px}body.mobile .cedbar button{min-height:30px;font-size:12px}
 
 #testX{position:fixed;left:10px;top:64px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(0,0,0,.6);color:var(--ink);outline:1px solid rgba(243,236,200,.5)}
@@ -160,7 +167,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <button class="ghost fsmini" id="fs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
   <div class="card">
     <h1>MEWTTY BACKROOMS</h1>
-    <div class="credits"><p><b>Mewtty</b> · Animación, texturas y ambientación</p><p><b>Jvyn</b> · Dirección creativa y probador del juego</p><p><b>Sisyphus prime</b> · Dador de conceptos e ideas</p></div>
+    <div class="credits"><p><b>Mewtty</b> · Animación, texturas y ambientación</p><p><b>Jvyn</b> · Dirección creativa y probador del juego</p><p><b>Sisyphus prime</b> · Dador de conceptos e ideas</p><p><b>Oyarzún</b> · Ideas de desarrollo a futuro y efectos de sonido</p></div>
     <p id="status">Cargando a Clark…</p>
     <p id="tip" aria-live="polite"></p>
     <div id="scMain" class="stack">
@@ -272,11 +279,11 @@ function rng(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t
 const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
 
 /* ---------- Mapa ---------- */
-const mkFl=()=>({grid:new Uint8Array(N*N),lint:new Uint8Array(N*N),lintH:new Uint8Array(N*N),zid:new Int16Array(N*N),hallLamp:new Uint8Array(N*N),plain:new Uint8Array(N*N),lampK:new Uint8Array(N*N),stair:new Uint8Array(N*N),sdir:new Int8Array(N*N),zones:[],floorTiles:[],lamps:[],lm8:null,lmF:null});
+const mkFl=()=>({grid:new Uint8Array(N*N),lint:new Uint8Array(N*N),lintH:new Uint8Array(N*N),zid:new Int16Array(N*N),hallLamp:new Uint8Array(N*N),plain:new Uint8Array(N*N),lampK:new Uint8Array(N*N),stair:new Uint8Array(N*N),sdir:new Int8Array(N*N),ori:new Uint8Array(N*N),occ:null,zones:[],floorTiles:[],lamps:[],lm8:null,lmF:null});
 // dos pisos: cada uno con su cuadrícula; grid/lint/... apuntan al piso activo (setF)
 const FLD=[mkFl(),mkFl()];let nF=1,curF=0;
-let grid,lint,lintH,zid,hallLamp,plain,lampK,stair,sdir,zones,floorTiles;
-function setF(f){const F=FLD[f];grid=F.grid;lint=F.lint;lintH=F.lintH;zid=F.zid;hallLamp=F.hallLamp;plain=F.plain;lampK=F.lampK;stair=F.stair;sdir=F.sdir;zones=F.zones;floorTiles=F.floorTiles}
+let grid,lint,lintH,zid,hallLamp,plain,lampK,stair,sdir,ori,zones,floorTiles;
+function setF(f){const F=FLD[f];grid=F.grid;lint=F.lint;lintH=F.lintH;zid=F.zid;hallLamp=F.hallLamp;plain=F.plain;lampK=F.lampK;stair=F.stair;sdir=F.sdir;ori=F.ori;zones=F.zones;floorTiles=F.floorTiles}
 setF(0);
 const START={x:2,y:2};let TEST=false;
 function clearFl(){grid.fill(0);lint.fill(0);lintH.fill(0);zid.fill(0);hallLamp.fill(0);plain.fill(0);lampK.fill(0);stair.fill(0);sdir.fill(0)}
@@ -423,7 +430,7 @@ function postMap(clean,src){
   for(let it=0;it<300;it++){
     const d=bfs(sx,sy,true).dist,cand=[];
     for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
-      const v=grid[gi(x,y)];if(v===0||v===4||v===3||v===6)continue;
+      const v=grid[gi(x,y)];if(v===0||v===4||v===3||v===6||v===8)continue;
       for(const [dx,dy] of [[1,0],[0,1]]){
         const a=gi(x-dx,y-dy),b=gi(x+dx,y+dy);
         if(grid[a]===0&&grid[b]===0&&((d[a]>=0)!==(d[b]>=0))){cand.push(gi(x,y));break}
@@ -439,32 +446,59 @@ function postMap(clean,src){
   // dintel: solo entre dos paredes completas (o dinteles) alineadas; si no, quedaría flotando
   const sup=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return true;const k=gi(x,y),v=grid[k];return v===1||v===3||(v===0&&lint[k])};
   for(let i=0;i<N*N;i++)if(lint[i]&&grid[i]!==0)lint[i]=0;
-  for(let ch=1,it=0;ch&&it<20;it++){ch=0;for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0;if(!((sup(x-1,y)&&sup(x+1,y))||(sup(x,y-1)&&sup(x,y+1)))){lint[i]=0;ch=1}}}
-  lintH.fill(0);for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0;lintH[i]=sup(x-1,y)&&sup(x+1,y)?1:0}
+  for(let ch=1,it=0;ch&&it<20;it++){ch=0;for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0,hh=sup(x-1,y)&&sup(x+1,y),vv=sup(x,y-1)&&sup(x,y+1);if(!(lint[i]===2?hh:lint[i]===3?vv:hh||vv)){lint[i]=0;ch=1}}}
+  lintH.fill(0);for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0;lintH[i]=lint[i]===2?1:lint[i]===3?0:sup(x-1,y)&&sup(x+1,y)?1:0}
 }
 /* ---------- Mapa hecho con chunks del jugador ----------
    Cada chunk tiene su propio tamaño (W×H) y forma libre ('.' = fuera del chunk). Se encajan al azar como piezas
    (girados y espejados) y los huecos que sobran se rellenan con sala amarilla simple.
-   c/l/d = piso de abajo; c2/l2/d2 = piso de arriba (vacío = igual que el de abajo). '6' = vacío sin suelo, '7' = escalera. */
-let CHUNKS_ACTIVE=null,CHUNK_SINGLE=false;
+   c/l/d/o = piso de abajo; c2/l2/d2/o2 = piso de arriba ('' = igual que el de abajo). '6' = vacío sin suelo.
+   l: 1-3 lámpara (normal, parpadea, fundida), 4-6 igual pero girada. d: 1 dintel automático, 2 horizontal, 3 vertical.
+   o: orientación de una pared suelta (1 horizontal, 2 vertical). s: escaleras [x,y,dir] (4 m de largo, suben en dir). */
+let CHUNKS_ACTIVE=null,CHUNK_SINGLE=false,STAIRS=[];
+const FH=3.2,STEP=0.45,SLEN=4;
 function chunkVariants(ch){
   if(ch._v)return ch._v;const out=[],W=ch.W||16,Hh=ch.H||16,two=!!ch.c2;
   for(let mir=0;mir<2;mir++)for(let rot=0;rot<4;rot++){
     if(ch.norot&&(mir||rot))continue;
+    const tf=(sx,sy)=>{let x=mir?W-1-sx:sx,y=sy,w=W,h=Hh;for(let r=0;r<rot;r++){const t=x;x=h-1-y;y=t;const tw=w;w=h;h=tw}return [x,y]};
     const cells=[];
     for(let sy=0;sy<Hh;sy++)for(let sx=0;sx<W;sx++){
       const si=sy*W+sx,a=ch.c[si]||'.',b=two?(ch.c2[si]||'.'):a;
       if(a==='.'&&b==='.')continue;
-      let x=mir?W-1-sx:sx,y=sy,w=W,h=Hh;for(let r=0;r<rot;r++){const t=x;x=h-1-y;y=t;const tw=w;w=h;h=tw}
-      cells.push([x,y,si]);
+      const [x,y]=tf(sx,sy);cells.push([x,y,si]);
     }
     cells.sort((p,q)=>p[1]-q[1]||p[0]-q[0]);
-    out.push({cells,ax:cells.length?cells[0][0]:0,ay:cells.length?cells[0][1]:0});
+    const stairs=(ch.s||[]).map(([sx,sy,dir])=>{const [x,y]=tf(sx,sy);let [dx,dy]=D4[dir]||D4[0];if(mir)dx=-dx;for(let r=0;r<rot;r++){const t=dx;dx=-dy;dy=t}return [x,y,dx,dy]});
+    out.push({cells,stairs,odd:rot%2===1,ax:cells.length?cells[0][0]:0,ay:cells.length?cells[0][1]:0});
   }
   ch._v=out;return out;
 }
+const swL=k=>k>=1&&k<=3?k+3:k>=4?k-3:k,swD=k=>k===2?3:k===3?2:k,swO=k=>k===1?2:k===2?1:k;
+// escalera: pies en (x0,y0), sube 4 celdas en (dx,dy). Abajo: celdas 8 (bloque de escalones), entrada B libre.
+// Arriba: celdas 8 = hueco con barandilla, llegada A libre.
+function stairCells(S){const c=[];for(let k=0;k<SLEN;k++)c.push(gi(S.x0+S.dx*k,S.y0+S.dy*k));return c}
+const stairB=S=>gi(S.x0-S.dx,S.y0-S.dy),stairA=S=>gi(S.x0+S.dx*SLEN,S.y0+S.dy*SLEN);
+function rampH(S,x,z){const u=(x-(S.x0-S.dx*0.5))*S.dx+(z-(S.y0-S.dy*0.5))*S.dy;return Math.max(0,Math.min(1,u/SLEN))*FH}
+function stairFits(S,taken){
+  for(let k=-1;k<=SLEN;k++){const x=S.x0+S.dx*k,y=S.y0+S.dy*k;if(x<1||y<1||x>N-2||y>N-2)return false}
+  return [stairB(S),...stairCells(S),stairA(S)].every(i=>!taken.has(i))}
+function applyStairs(){
+  const taken=new Set();const ok=[];
+  for(const S of STAIRS){if(!stairFits(S,taken))continue;ok.push(S);for(const i of [stairB(S),...stairCells(S),stairA(S)])taken.add(i)}
+  STAIRS=ok;nF=STAIRS.length?2:1;
+  for(const F of FLD)F.stair.fill(0);
+  STAIRS.forEach((S,k)=>{for(const i of stairCells(S))for(const F of FLD){F.grid[i]=8;F.lint[i]=0;F.lampK[i]=0;F.ori[i]=0;F.stair[i]=k+1}
+    const b=stairB(S),a=stairA(S);if(FLD[0].grid[b]!==0){FLD[0].grid[b]=0;FLD[0].lint[b]=0}if(FLD[1].grid[a]!==0){FLD[1].grid[a]=0;FLD[1].lint[a]=0}});
+}
+function checkStairs(){ // tras conectar: si una entrada o llegada quedó tapada, esa escalera se convierte en pared
+  STAIRS=STAIRS.filter(S=>{const good=FLD[0].grid[stairB(S)]===0&&FLD[1].grid[stairA(S)]===0;
+    if(!good)for(const i of stairCells(S))for(const F of FLD){F.grid[i]=1;F.stair[i]=0}return good});
+  STAIRS.forEach((S,k)=>{for(const i of stairCells(S))for(const F of FLD)F.stair[i]=k+1});
+  if(!STAIRS.length)nF=1;
+}
 function genChunkLevel(list,single){
-  const occ=new Int16Array(N*N).fill(-1),PL=[];
+  const occ=new Int16Array(N*N).fill(-1),PL=[];STAIRS=[];
   const tot=list.reduce((a,c)=>a+Math.max(1,c.w||1),0);
   const pickC=()=>{let r=rng()*tot;for(const c of list){r-=Math.max(1,c.w||1);if(r<=0)return c}return list[0]};
   const fits=(v,ox,oy)=>{for(const [x,y] of v.cells){const X=ox+x,Y=oy+y;if(X<1||Y<1||X>N-2||Y>N-2||occ[gi(X,Y)]!==-1)return false}return true};
@@ -472,17 +506,16 @@ function genChunkLevel(list,single){
   if(single){const ch=list[0],v=chunkVariants(ch)[0];
     if(v&&v.cells.length){let mx=0,my=0;for(const [x,y] of v.cells){mx=Math.max(mx,x);my=Math.max(my,y)}
       const ox=Math.max(1,Math.floor((N-1-mx)/2)),oy=Math.max(1,Math.floor((N-1-my)/2));
-      put(ch,{cells:v.cells.filter(([x,y])=>ox+x<=N-2&&oy+y<=N-2)},ox,oy)}}
+      put(ch,{...v,cells:v.cells.filter(([x,y])=>ox+x<=N-2&&oy+y<=N-2)},ox,oy)}}
   else for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
     if(occ[gi(x,y)]!==-1)continue;let ok=false;
     for(let t=0;t<16&&!ok;t++){const ch=pickC(),vs=chunkVariants(ch),v=vs[Math.floor(rng()*vs.length)];if(!v||!v.cells.length)continue;
       const ox=x-v.ax,oy=y-v.ay;if(fits(v,ox,oy)){put(ch,v,ox,oy);ok=true}}
     if(!ok)occ[gi(x,y)]=-2;
   }
-  const S=new Set();
-  for(const p of PL)for(const [x,y,si] of p.v.cells)if(p.ch.c[si]==='7'||(p.ch.c2&&p.ch.c2[si]==='7'))S.add(gi(p.ox+x,p.oy+y));
-  nF=S.size?2:1;
-  for(let f=0;f<nF;f++){
+  for(const p of PL)for(const [x,y,dx,dy] of p.v.stairs)STAIRS.push({x0:p.ox+x,y0:p.oy+y,dx,dy});
+  const twoF=STAIRS.length>0;
+  for(let f=0;f<(twoF?2:1);f++){
     setF(f);clearFl();
     const Z=[{x0:0,y0:0,x1:N-1,y1:N-1,style:'chunk',paper:0,light:'ok'}];
     PL.forEach(p=>Z.push({x0:p.ox,y0:p.oy,x1:p.ox,y1:p.oy,style:'chunk',paper:p.ch.p||0,light:'ok'}));
@@ -491,43 +524,58 @@ function genChunkLevel(list,single){
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=gi(x,y);
       if(x===0||y===0||x===N-1||y===N-1){grid[i]=1;continue}
       if(occ[i]<0)filler(i,x,y)}
-    PL.forEach((p,k)=>{const ch=p.ch,up=f===1&&ch.c2,C=up?ch.c2:ch.c,Lm=up?ch.l2:ch.l,Dd=up?ch.d2:ch.d;
+    PL.forEach((p,k)=>{const ch=p.ch,up=f===1&&ch.c2,C=up?ch.c2:ch.c,Lm=up?ch.l2:ch.l,Dd=up?ch.d2:ch.d,Oo=(up?ch.o2:ch.o)||'',odd=p.v.odd;
       for(const [x,y,si] of p.v.cells){const X=p.ox+x,Y=p.oy+y,i=gi(X,Y);zid[i]=k+1;let v=C[si]||'.';
         if(v==='.'){filler(i,X,Y);continue}
-        if(v==='7')v='0';
-        grid[i]=+v;lampK[i]=grid[i]===0?+(Lm[si]||0):0;if((Dd[si]||'0')==='1'&&grid[i]===0)lint[i]=1}});
+        if(v==='7'||v==='8')v='0';
+        grid[i]=+v;
+        let lk=grid[i]===0?+(Lm[si]||0):0;if(odd)lk=swL(lk);lampK[i]=lk;
+        let dk=+(Dd[si]||0);if(odd)dk=swD(dk);if(dk&&grid[i]===0)lint[i]=dk;
+        let ok=+(Oo[si]||0);if(odd)ok=swO(ok);FLD[f].ori[i]=ok}});
   }
-  // escaleras: misma celda en los dos pisos; se sube por un lado y se llega por el contrario
-  if(nF===2){const G0=FLD[0].grid,G1=FLD[1].grid,inn=(x,y)=>x>0&&y>0&&x<N-1&&y<N-1;
-    for(const s of S){const x=s%N,y=(s/N)|0;
-      for(const F of FLD){F.grid[s]=0;F.lint[s]=0;F.lampK[s]=0}
-      let k=-1;
-      for(let j=0;j<4&&k<0;j++){const [dx,dy]=D4[j],a=gi(x-dx,y-dy),b=gi(x+dx,y+dy);if(inn(x-dx,y-dy)&&inn(x+dx,y+dy)&&G0[a]===0&&!S.has(a)&&G1[b]===0&&!S.has(b))k=j}
-      for(let j=0;j<4&&k<0;j++){const [dx,dy]=D4[j];if(inn(x-dx,y-dy)&&inn(x+dx,y+dy)&&!S.has(gi(x-dx,y-dy))&&!S.has(gi(x+dx,y+dy))){k=j;G0[gi(x-dx,y-dy)]=0;G1[gi(x+dx,y+dy)]=0}}
-      if(k<0)continue;
-      for(const F of FLD){F.stair[s]=1;F.sdir[s]=k+1}
-    }}
+  nF=twoF?2:1;
+  if(nF===2){applyStairs();for(let i=0;i<N*N;i++)if(FLD[1].grid[i]===6)FLD[0].grid[i]=6}
   if(single){let best=-1,bd=1e9;const c=PL[0];
     if(c){let mx=0,my=0;for(const [x,y] of c.v.cells){mx+=x;my+=y}mx=c.ox+mx/c.v.cells.length;my=c.oy+my/c.v.cells.length;
-      for(const [x,y] of c.v.cells){const i=gi(c.ox+x,c.oy+y);if(FLD[0].grid[i]===0&&!FLD[0].stair[i]){const d=Math.hypot(c.ox+x-mx,c.oy+y-my);if(d<bd){bd=d;best=i}}}}
+      for(const [x,y] of c.v.cells){const i=gi(c.ox+x,c.oy+y);if(FLD[0].grid[i]===0){const d=Math.hypot(c.ox+x-mx,c.oy+y-my);if(d<bd){bd=d;best=i}}}}
     if(best<0){best=gi(2,2);FLD[0].grid[best]=0}
     START.x=best%N;START.y=(best/N)|0}
-  else for(let y=1;y<=3;y++)for(let x=1;x<=3;x++){const i=gi(x,y);for(const F of FLD)F.stair[i]=0;for(let f=0;f<nF;f++){FLD[f].grid[i]=0;FLD[f].lint[i]=0}}
-  for(let f=0;f<nF;f++){setF(f);let src=null;if(f>0){for(const i of S)if(stair[i]){src=[i%N,(i/N)|0];break}}postMap(false,src)}
-  if(nF===2){for(const i of S)if(FLD[0].grid[i]!==0||FLD[1].grid[i]!==0){for(const F of FLD){F.stair[i]=0}}
-    if(!FLD[0].stair.some(v=>v))nF=1}
+  else for(let y=1;y<=3;y++)for(let x=1;x<=3;x++){const i=gi(x,y);if(FLD[0].stair[i])continue;for(let f=0;f<nF;f++){if(FLD[f].grid[i]!==8){FLD[f].grid[i]=0;FLD[f].lint[i]=0}}}
+  for(let f=0;f<nF;f++){setF(f);postMap(false,f>0&&STAIRS[0]?[stairA(STAIRS[0])%N,(stairA(STAIRS[0])/N)|0]:null)}
+  if(nF===2)checkStairs();
   setF(0);
 }
-// juego normal: dos pisos generados y 3 escaleras repartidas que coinciden en ambos
+// juego normal: dos pisos generados y hasta 3 escaleras de 4 m que suben de uno al otro
 function placeStairs(){
-  const G0=FLD[0].grid,G1=FLD[1].grid,L0=FLD[0].lint,L1=FLD[1].lint,cand=[];
-  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const s=gi(x,y);if(G0[s]||G1[s]||L0[s]||L1[s]||x+y<14)continue;
-    for(let j=0;j<4;j++){const [dx,dy]=D4[j],a=gi(x-dx,y-dy),b=gi(x+dx,y+dy);if(G0[a]===0&&G1[b]===0&&!L0[a]&&!L1[b]){cand.push([s,j]);break}}}
-  cand.sort(()=>rng()-0.5);const got=[];
-  for(const [s,j] of cand){if(got.length>=3)break;if(got.every(([t])=>Math.abs(t%N-s%N)+Math.abs(((t/N)|0)-((s/N)|0))>=20))got.push([s,j])}
-  for(const [s,j] of got)for(const F of FLD){F.stair[s]=1;F.sdir[s]=j+1}
-  return got.length;
+  const G0=FLD[0].grid,G1=FLD[1].grid,L0=FLD[0].lint,L1=FLD[1].lint,cand=[];STAIRS=[];
+  for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){if(x+y<16)continue;
+    for(const [dx,dy] of D4){const S={x0:x,y0:y,dx,dy};if(!stairFits(S,new Set()))continue;
+      const fl=[stairB(S),...stairCells(S)];if(!fl.every(i=>G0[i]===0&&!L0[i]))continue;const a=stairA(S);if(G1[a]!==0||L1[a])continue;cand.push(S)}}
+  cand.sort(()=>rng()-0.5);
+  for(const S of cand){if(STAIRS.length>=3)break;if(STAIRS.every(T=>Math.abs(T.x0-S.x0)+Math.abs(T.y0-S.y0)>=20))STAIRS.push(S)}
+  if(!STAIRS.length){nF=1;return 0}
+  nF=2;applyStairs();
+  for(let f=0;f<2;f++){setF(f);postMap(false,f>0?[stairA(STAIRS[0])%N,(stairA(STAIRS[0])/N)|0]:null)}
+  checkStairs();setF(0);
+  return STAIRS.length;
 }
+// altura del suelo bajo (x,z) para alguien a la altura y: suelo de abajo, rampa de la escalera o suelo de arriba
+function surf(x,z,y){const tx=Math.round(x),tz=Math.round(z);if(tx<0||tz<0||tx>=N||tz>=N)return 0;
+  const i=gi(tx,tz),F0=FLD[0],F1=FLD[1];let g=-99;
+  if(F0.grid[i]!==6&&F0.grid[i]!==8)g=0;
+  const st=nF>1?F0.stair[i]:0;if(st){const h=rampH(STAIRS[st-1],x,z);if(h<=y+STEP)g=Math.max(g,h)}
+  if(nF>1&&F1.grid[i]!==6&&F1.grid[i]!==8&&FH<=y+STEP)g=Math.max(g,FH);
+  return g}
+// el bloque de escalones es sólido por los lados: no se puede entrar donde la rampa queda muy alta
+function stairWall(x,z,y,r){if(nF<2)return false;
+  for(const [a,b] of [[0,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.round(x+a),tz=Math.round(z+b);if(tx<0||tz<0||tx>=N||tz>=N)continue;
+    const st=FLD[0].stair[gi(tx,tz)];if(st&&rampH(STAIRS[st-1],x+a,z+b)>y+STEP)return true}
+  return false}
+// barandilla del hueco de la escalera en el piso de arriba: solo se entra por la llegada
+function railBlock(px,pz,x,z,r){if(nF<2||curF!==1)return false;const pc=gi(Math.round(px),Math.round(pz));
+  for(const [a,b] of [[0,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.round(x+a),tz=Math.round(z+b);if(tx<0||tz<0||tx>=N||tz>=N)continue;
+    const st=FLD[1].stair[gi(tx,tz)];if(!st)continue;if(FLD[1].stair[pc]===st||pc===stairA(STAIRS[st-1]))continue;return true}
+  return false}
 
 function bfs(sx,sy,crawl){
   const dist=new Int32Array(N*N).fill(-1),prev=new Int32Array(N*N).fill(-1);
@@ -553,18 +601,18 @@ function cell(x,z){const tx=Math.round(x),tz=Math.round(z);return tx<0||tz<0||tx
 const WT=0.1; // media anchura de las paredes (20 cm)
 const fam=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return true;const v=grid[gi(x,y)];return v===1||v===2||v===3||v===5||v===4};
 // la pared estira su brazo también hacia un dintel vecino (si no, quedaba un hueco entre pared y dintel)
-const armTo=(x,y)=>fam(x,y)||(grid[gi(x,y)]===0&&lint[gi(x,y)]===1);
+const armTo=(x,y)=>fam(x,y)||(grid[gi(x,y)]===0&&lint[gi(x,y)]>0);
 // devuelve el tipo de pared si el punto cae dentro de su parte fina (poste central + brazos hacia paredes vecinas)
 function wallAt(x,z){
   const tx=Math.round(x),tz=Math.round(z);
   if(tx<0||tz<0||tx>=N||tz>=N)return 1;
-  const v=grid[gi(tx,tz)];if(v===0||v===6)return 0;
+  const v=grid[gi(tx,tz)];if(v===0||v===6||v===8)return 0;const wo=ori[gi(tx,tz)];
   const lx=x-tx,lz=z-tz;
   if(v===4)return Math.abs(lx)<0.24&&Math.abs(lz)<0.24?4:0;
   const ax=Math.abs(lx)<=WT,az=Math.abs(lz)<=WT;
   if(ax&&az)return v;
-  if(az&&((lx>0&&armTo(tx+1,tz))||(lx<0&&armTo(tx-1,tz))))return v;
-  if(ax&&((lz>0&&armTo(tx,tz+1))||(lz<0&&armTo(tx,tz-1))))return v;
+  if(az&&(wo===1||(lx>0&&armTo(tx+1,tz))||(lx<0&&armTo(tx-1,tz))))return v;
+  if(ax&&(wo===2||(lz>0&&armTo(tx,tz+1))||(lz<0&&armTo(tx,tz-1))))return v;
   return 0;
 }
 // colisión del jugador: agachado cabe por los huecos (3)
@@ -627,6 +675,7 @@ const signOpen=signTex('SALIDA','#5dff8a'),signShut=signTex('CERRADO','#ff4a3d')
 const LR=4,OR=8,ON=N*OR;const occ=new Uint8Array(ON*ON);
 const lmData=new Uint8Array(N*LR*N*LR*4),lmTex=new THREE.DataTexture(lmData,N*LR,N*LR,THREE.RGBAFormat);
 lmTex.magFilter=lmTex.minFilter=THREE.LinearFilter;lmTex.needsUpdate=true;
+const LM2=new Uint8Array(N*LR*N*LR*4*2),lmTex2=new THREE.DataTexture(LM2,N*LR,N*LR*2,THREE.RGBAFormat);lmTex2.magFilter=lmTex2.minFilter=THREE.LinearFilter;lmTex2.needsUpdate=true;
 const lmF=new Float32Array(N*LR*N*LR*3);
 function vis(ax,az,bx,bz){
   const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/0.1);
@@ -658,20 +707,20 @@ function bakeLight(lampList){
     lmData[i*4]=Math.min(255,lmF[i*3]*127.5);lmData[i*4+1]=Math.min(255,lmF[i*3+1]*127.5);lmData[i*4+2]=Math.min(255,lmF[i*3+2]*127.5);lmData[i*4+3]=255}
   lmTex.needsUpdate=true;
 }
-function lmAt(x,z,fl=1){const M=N*LR,ix=Math.max(0,Math.min(M-1,((x+0.5)*LR)|0)),iz=Math.max(0,Math.min(M-1,((z+0.5)*LR)|0)),i=(iz*M+ix)*3;return lmF[i]+lmF[i+1]*fl+lmF[i+2]}
+function lmAt(x,z,fl=1){const M=N*LR,ix=Math.max(0,Math.min(M-1,((x+0.5)*LR)|0)),iz=Math.max(0,Math.min(M-1,((z+0.5)*LR)|0)),i=(iz*M+ix)*3;const A=FLD[curF].lmF||lmF;return A[i]+A[i+1]*fl+A[i+2]}
 
 // material PBR del nivel con luz horneada, suciedad y coordenadas de mundo
 // cálculo del mapa de luz antes de las luces directas: las lámparas (puntuales) se ocultan tras paredes,
 // la linterna (foco) se suma después sin esa oclusión
 const LFB=THREE.ShaderChunk.lights_fragment_begin.replace('#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )',`
-    vec3 lmS=texture2D(uLM,(vWP.xz+vWN.xz*0.24+0.5)/${N.toFixed(1)}).rgb*2.;
+    vec2 lmU=(vWP.xz+vWN.xz*0.24+0.5)/${N.toFixed(1)};lmU.y=(clamp(lmU.y,0.003,0.997)+step(3.1,vWP.y))*0.5;vec3 lmS=texture2D(uLM,lmU).rgb*2.;
     float occK=smoothstep(0.03,0.3,lmS.r+lmS.g+lmS.b);
     occK=max(occK,uExit.w*smoothstep(7.,1.5,distance(vWP.xz,uExit.xy)));
     float ckK=mix(1.,uCk.z,smoothstep(10.,3.,distance(vWP.xz,uCk.xy))*uCk.w);
     float outK=1.-uOut.w*(1.-smoothstep(uOut.z*0.6,uOut.z,distance(vWP.xz,uOut.xy)));
     reflectedLight.directDiffuse*=occK*ckK*outK;reflectedLight.directSpecular*=occK*ckK*outK;
 #if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )`);
-const LVU={uOut:{value:new THREE.Vector4(0,0,1,0)},uLM:{value:lmTex},uFl:{value:1},uG:{value:1},uGrime:{value:grimeTex},uExit:{value:new THREE.Vector4(0,0,0,0)},uEye:{value:new THREE.Vector3()},uCk:{value:new THREE.Vector4(0,0,1,0)}};
+const LVU={uOut:{value:new THREE.Vector4(0,0,1,0)},uLM:{value:lmTex2},uFl:{value:1},uG:{value:1},uGrime:{value:grimeTex},uExit:{value:new THREE.Vector4(0,0,0,0)},uEye:{value:new THREE.Vector3()},uCk:{value:new THREE.Vector4(0,0,1,0)}};
 function levelMat(kind,maps,tint,uvScale){
   const m=new THREE.MeshStandardMaterial({map:maps.c,normalMap:maps.n,roughnessMap:maps.r,roughness:1,metalness:0,color:tint||0xffffff});
   m.normalScale.set(kind==='FLOOR'?1.2:0.8,kind==='FLOOR'?1.2:0.8);
@@ -838,7 +887,7 @@ function updateDyn(dt,L){
     for(const [d,a] of c){if(dlWant.length>=4)break;if(d<1.5||vis(P.x,P.z,a.x,a.z))dlWant.push(a)}}
   for(const s of DL){
     if(!(s.lamp&&dlWant.includes(s.lamp))){s.cur=Math.max(0,s.cur-dt*7);
-      if(s.cur===0){s.lamp=dlWant.find(a=>!DL.some(o=>o.lamp===a))||null;if(s.lamp)s.l.position.set(s.lamp.x,H-0.12,s.lamp.z)}}
+      if(s.cur===0){s.lamp=dlWant.find(a=>!DL.some(o=>o.lamp===a))||null;if(s.lamp)s.l.position.set(s.lamp.x,(s.lamp.y0||0)+H-0.12,s.lamp.z)}}
     else s.cur=Math.min(1,s.cur+dt*3);
     const d=s.lamp?Math.hypot(s.lamp.x-P.x,s.lamp.z-P.z):99;
     const o=LVU.uOut.value,ok=s.lamp?1-o.w*(1-sstep(o.z*0.6,o.z,Math.hypot(s.lamp.x-o.x,s.lamp.z-o.y))):1;
@@ -860,28 +909,30 @@ const dust=(()=>{
 let lamps=[];
 function buildLevel(){
   seed=forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0;
-  genLevel();showFloor(0);
+  genLevel();buildWorld();setCur(0);
 }
 function genLevel(){
-  START.x=2;START.y=2;nF=1;
+  START.x=2;START.y=2;nF=1;STAIRS=[];for(const F of FLD){F.ori.fill(0);F.stair.fill(0)}
   const byK=!!(CHUNKS_ACTIVE&&CHUNKS_ACTIVE.length);
   if(byK)genChunkLevel(CHUNKS_ACTIVE,CHUNK_SINGLE);
-  else{for(let f=0;f<2;f++){setF(f);clearFl();genMap();FLD[f].zones=zones}nF=placeStairs()?2:1}
-  // lámparas y mapa de luz de cada piso (se guardan para cambiar de piso al instante)
+  else{for(let f=0;f<2;f++){setF(f);clearFl();genMap();FLD[f].zones=zones}placeStairs()}
+  // lámparas y mapa de luz de cada piso (las dos capas van en una sola textura)
+  LM2.fill(0);const M=N*LR;
   for(let f=0;f<nF;f++){setF(f);const F=FLD[f];F.floorTiles=[];for(let i=0;i<N*N;i++)if(grid[i]===0)F.floorTiles.push(i);floorTiles=F.floorTiles;
     const L=[];
-    for(const i of floorTiles){if(stair[i])continue;const x=i%N,y=(i/N)|0;
-      if(byK){const k=lampK[i];if(!k)continue;L.push({x,z:y+0.25,dead:k===3,fl:k===2});continue}
+    for(const i of floorTiles){const x=i%N,y=(i/N)|0;
+      if(byK){const k=lampK[i];if(!k)continue;const kk=(k-1)%3+1,r=k>3;L.push({x:r?x+0.25:x,z:r?y:y+0.25,dead:kk===3,fl:kk===2,r,y0:f*FH});continue}
       if(!(x%3===1&&y%3===1||hallLamp[i])||lint[i])continue;
       const z=zones[zid[i]]||zones[0],r=rng();
       const dead=z.light==='dark'?r<0.93:z.light==='dim'?r<0.6:r<0.16;
-      L.push({x,z:y+0.25,dead,fl:!dead&&rng()<(z.light==='dim'?0.35:0.12)})}
-    // cada escalera tiene una lámpara encendida al lado, para encontrarla
-    for(const i of floorTiles)if(stair[i]){const [dx,dy]=D4[(sdir[i]||1)-1],n=f===0?i-dx-dy*N:i+dx+dy*N,x=n%N,y=(n/N)|0;
-      const old=L.find(a=>a.x===x&&Math.abs(a.z-(y+0.25))<0.01);if(old){old.dead=false;old.fl=false}else L.push({x,z:y+0.25,dead:false,fl:false})}
-    F.lamps=L;bakeLight(L);F.lm8=lmData.slice();F.lmF=lmF.slice()}
+      L.push({x,z:y+0.25,dead,fl:!dead&&rng()<(z.light==='dim'?0.35:0.12),y0:f*FH})}
+    // al pie y en lo alto de cada escalera hay una lámpara encendida
+    for(const S of STAIRS){const n=f===0?stairB(S):stairA(S),x=n%N,y=(n/N)|0;
+      const old=L.find(a=>Math.abs(a.x-x)<0.3&&Math.abs(a.z-(y+0.25))<0.3);if(old){old.dead=false;old.fl=false}else L.push({x,z:y+0.25,dead:false,fl:false,y0:f*FH})}
+    F.lamps=L;bakeLight(L);LM2.set(lmData,f*M*M*4);F.lmF=lmF.slice();F.occ=occ.slice()}
+  lmTex2.needsUpdate=true;
   // notas y salida: con dos pisos, 3 notas abajo y 3 arriba; la salida, arriba
-  const spots=(f,src,cnt,wantEx)=>{setF(f);const d0=bfs(src[0],src[1]).dist,reach=floorTiles.filter(i=>d0[i]>=0&&!stair[i]);
+  const spots=(f,src,cnt,wantEx)=>{setF(f);const d0=bfs(src[0],src[1]).dist,reach=floorTiles.filter(i=>d0[i]>=0);
     let ex=-1;if(wantEx&&reach.length){ex=reach[0];for(const i of reach)if(d0[i]>d0[ex])ex=i}
     const cand=reach.filter(i=>d0[i]>20&&i!==ex).sort(()=>rng()-0.5),picked=[];
     for(const i of cand){if(picked.length>=cnt)break;const x=i%N,y=(i/N)|0;if([...picked,...(ex>=0?[ex]:[])].every(j=>Math.abs(j%N-x)+Math.abs(((j/N)|0)-y)>=18))picked.push(i)}
@@ -890,14 +941,14 @@ function genLevel(){
   const NL=[];let ex=-1;
   if(nF===1){const r=spots(0,[START.x,START.y],NOTES,true);r.picked.forEach(i=>NL.push([0,i]));ex=r.ex;exitF=0}
   else{const a=spots(0,[START.x,START.y],3,false);a.picked.forEach(i=>NL.push([0,i]));
-    let st=FLD[1].stair.findIndex(v=>v);const b=spots(1,[st%N,(st/N)|0],NOTES-3,true);b.picked.forEach(i=>NL.push([1,i]));ex=b.ex;exitF=1}
-  if(ex<0)ex=gi(START.x,START.y);
+    const st=stairA(STAIRS[0]);const b=spots(1,[st%N,(st/N)|0],NOTES-3,true);b.picked.forEach(i=>NL.push([1,i]));ex=b.ex;exitF=1}
+  if(ex<0){ex=gi(START.x,START.y);exitF=0}
   scene.remove(objG);objG=new THREE.Group();scene.add(objG);notes.length=0;
   NL.forEach(([f,i],k)=>{
     const g=new THREE.Group();
     const p=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.3),new THREE.MeshBasicMaterial({color:0xfff8e0,side:THREE.DoubleSide}));g.add(p);
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff2b0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(0.9,0.9,1);g.add(s);
-    g.position.set((i%N)*T,0.6,((i/N)|0)*T);objG.add(g);notes.push({g,k,taken:false,f});
+    g.position.set((i%N)*T,f*FH+0.6,((i/N)|0)*T);objG.add(g);notes.push({g,k,taken:false,f});
   });
   setF(exitF);
   const x=ex%N,y=(ex/N)|0;exitPos={x:x*T,z:y*T};
@@ -908,14 +959,14 @@ function genLevel(){
   signMat=new THREE.MeshBasicMaterial({map:signShut,toneMapped:false});
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.25),signMat);sign.position.set(0,2.55,0.05);door.add(sign);
   let rot=0;for(const [dx,dy] of D4){const n=x+dx,mz=y+dy;if(n>=0&&mz>=0&&n<N&&mz<N&&grid[gi(n,mz)]===0){rot=Math.atan2(dx,dy);break}}
-  door.rotation.y=rot;door.position.set(exitPos.x,0,exitPos.z);objG.add(door);doorG=door;
-  exitLight.position.set(exitPos.x,2,exitPos.z);exitLight.intensity=0;
+  door.rotation.y=rot;door.position.set(exitPos.x,exitF*FH,exitPos.z);objG.add(door);doorG=door;
+  exitLight.position.set(exitPos.x,exitF*FH+2,exitPos.z);exitLight.intensity=0;
   // Clark empieza abajo, lejos
   setF(0);
-  const d0=bfs(START.x,START.y).dist,reach=floorTiles.filter(i=>d0[i]>=0&&!stair[i]);
+  const d0=bfs(START.x,START.y).dist,reach=floorTiles.filter(i=>d0[i]>=0);
   let es=reach[0]??gi(START.x,START.y);for(const i of reach)if(d0[i]>d0[es])es=i;
   const far=reach.filter(i=>d0[i]>=55);if(far.length)es=far[Math.floor(rng()*far.length)];
-  Object.assign(E,{x:(es%N)*T,z:((es/N)|0)*T,f:0,state:'wander',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0});
+  Object.assign(E,{x:(es%N)*T,z:((es/N)|0)*T,y:0,f:0,sw:null,state:'wander',path:[],lostT:0,repath:0,timer:0,glitchT:3,otherT:0});
 }
 // suelo/techo por celdas (para dejar huecos de vacío y de escaleras); UV en coordenadas de mundo
 function cellGeo(cells,y,up){const n=cells.length,pos=new Float32Array(n*12),nor=new Float32Array(n*12),uv=new Float32Array(n*8),idx=new Uint32Array(n*6);
@@ -925,32 +976,34 @@ function cellGeo(cells,y,up){const n=cells.length,pos=new Float32Array(n*12),nor
     const v=k*4,q=k*6;if(up)idx.set([v,v+3,v+2,v,v+2,v+1],q);else idx.set([v,v+1,v+2,v,v+2,v+3],q)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));return g}
-const sideQ=(a,x,y,dx,dy,y0,y1)=>{let x0,z0,x1,z1;if(dx){x0=x1=x+dx*0.5;z0=y-0.5;z1=y+0.5}else{z0=z1=y+dy*0.5;x0=x-0.5;x1=x+0.5}a.push(x0,y0,z0,x1,y0,z1,x1,y1,z1,x0,y0,z0,x1,y1,z1,x0,y1,z0)};
-const botQ=(a,x,y,yy)=>{a.push(x-.5,yy,y-.5,x+.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y+.5)};
-const VOIDM=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide,fog:false});
-function showFloor(f){
-  curF=f;setF(f);const F=FLD[f];
-  scene.remove(level);level.traverse(o=>{if(o.geometry)o.geometry.dispose()});
-  level=new THREE.Group();scene.add(level);
+// pared vertical en el borde de la celda (x,y) hacia (dx,dy), de y0 a y1, con color arriba (c0) y abajo (c1)
+function sideQ(a,col,x,y,dx,dy,y0,y1,c0,c1){let x0,z0,x1,z1;if(dx){x0=x1=x+dx*0.5;z0=y-0.5;z1=y+0.5}else{z0=z1=y+dy*0.5;x0=x-0.5;x1=x+0.5}
+  a.push(x0,y0,z0,x1,y0,z1,x1,y1,z1,x0,y0,z0,x1,y1,z1,x0,y1,z0);col.push(...c0,...c0,...c1,...c0,...c1,...c1)}
+function botQ(a,col,x,y,yy,c){a.push(x-.5,yy,y-.5,x+.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y+.5);for(let k=0;k<6;k++)col.push(...c)}
+const PITM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+const RAILM=new THREE.MeshStandardMaterial({color:0x9a9278,roughness:0.5,metalness:0.25});
+const SLABC=[0.2,0.18,0.12];
+function buildFloorMesh(f){
+  setF(f);const F=FLD[f],g=new THREE.Group();g.position.y=f*FH;
   // paredes finas: un InstancedMesh por papel tapiz, con textura en coordenadas del mundo
   const boxes=[[],[],[]];
   const paperOf=(x,y)=>plain[gi(x,y)]?0:zones[zid[gi(x,y)]]?.paper||0;
   const g4=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&grid[gi(x,y)]===4;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const v=grid[gi(x,y)],B=boxes[paperOf(x,y)];
+    const i=gi(x,y),v=grid[i],B=boxes[paperOf(x,y)];
     if(v===4){B.push([x,y,0.45,0.45,H,0]);continue}
-    if(v===6)continue;
+    if(v===6||v===8)continue;
     if(v===0){
-      if(lint[gi(x,y)]){const hz=lintH[gi(x,y)];let a=0,b=0;
+      if(lint[i]){const hz=lintH[i];let a=0,b=0;
         if(hz){a=g4(x-1,y)?0.275:0;b=g4(x+1,y)?0.275:0}else{a=g4(x,y-1)?0.275:0;b=g4(x,y+1)?0.275:0}
         const L=1+a+b,o=(b-a)/2;B.push(hz?[x+o,y,L,WT*2,H-2.15,2.15]:[x,y+o,WT*2,L,H-2.15,2.15])}
       continue}
-    const [h,b]=v===2?[1.0,0]:v===5?[1.75,0]:v===3?[H-0.8,0.8]:[H,0];
+    const [h,b]=v===2?[1.0,0]:v===5?[1.75,0]:v===3?[H-0.8,0.8]:[H,0],o=F.ori[i];
     B.push([x,y,WT*2,WT*2,h,b]);
-    if(armTo(x+1,y))B.push([x+0.25+WT/2,y,0.5-WT,WT*2,h,b]);
-    if(armTo(x-1,y))B.push([x-0.25-WT/2,y,0.5-WT,WT*2,h,b]);
-    if(armTo(x,y+1))B.push([x,y+0.25+WT/2,WT*2,0.5-WT,h,b]);
-    if(armTo(x,y-1))B.push([x,y-0.25-WT/2,WT*2,0.5-WT,h,b]);
+    if(armTo(x+1,y)||o===1)B.push([x+0.25+WT/2,y,0.5-WT,WT*2,h,b]);
+    if(armTo(x-1,y)||o===1)B.push([x-0.25-WT/2,y,0.5-WT,WT*2,h,b]);
+    if(armTo(x,y+1)||o===2)B.push([x,y+0.25+WT/2,WT*2,0.5-WT,h,b]);
+    if(armTo(x,y-1)||o===2)B.push([x,y-0.25-WT/2,WT*2,0.5-WT,h,b]);
   }
   // bloques 2×2 de pared del mismo tipo: se rellenan (dos paredes pegadas se veían como una escalera)
   for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const v=grid[gi(x,y)];if(v!==1&&v!==2&&v!==5)continue;
@@ -962,43 +1015,64 @@ function showFloor(f){
     if(!list.length)return;
     const walls=new THREE.InstancedMesh(box,WALLM[p],list.length);walls.castShadow=walls.receiveShadow=true;
     list.forEach(([x,y,w,d,h,b],k)=>{v3.set(x,b+h/2,y);sc3.set(w,h,d);m.compose(v3,q,sc3);walls.setMatrixAt(k,m)});
-    level.add(walls);
+    g.add(walls);
   });
+  const up=f===0&&nF>1?FLD[1].grid:null,hole=i=>!!up&&(up[i]===6||up[i]===8);
   const fl=[],ce=[];
-  for(let i=0;i<N*N;i++){if(!(grid[i]===6||(stair[i]&&f>0)))fl.push(i);if(!(stair[i]&&f<nF-1))ce.push(i)}
-  const floor=new THREE.Mesh(cellGeo(fl,0,true),FLOORM);floor.receiveShadow=true;level.add(floor);
-  const ceil=new THREE.Mesh(cellGeo(ce,H,false),CEILM);ceil.receiveShadow=true;level.add(ceil);
-  // vacío negro bajo los huecos; escaleras (suben al techo abajo, bajan por un hueco arriba)
-  const pit=[],steps=[];
+  for(let i=0;i<N*N;i++){if(grid[i]!==6&&grid[i]!==8)fl.push(i);if(!hole(i))ce.push(i)}
+  const floor=new THREE.Mesh(cellGeo(fl,0,true),FLOORM);floor.receiveShadow=true;g.add(floor);
+  const ceil=new THREE.Mesh(cellGeo(ce,H,false),CEILM);ceil.receiveShadow=true;g.add(ceil);
+  // vacío: pozo hondo que se oscurece al bajar; bordes del forjado alrededor de los huecos del techo
+  const pit=[],pc=[],C0=[0.3,0.25,0.12],C1=[0.11,0.09,0.04],C2=[0.012,0.01,0.004],C3=[0,0,0];
   for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;
-    if(grid[i]===6){for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(grid[n]!==6)sideQ(pit,x,y,dx,dy,0,-14)}botQ(pit,x,y,-14)}
-    if(stair[i]){const [dx,dy]=D4[(sdir[i]||1)-1],sh=f>0?-H:0;
-      for(let j=0;j<9;j++){const t=-0.5+(j+0.5)/9,h=(j+1)*H/9;steps.push([x+dx*t,sh+h/2,y+dy*t,dx?1/9:0.96,h,dy?1/9:0.96])}
-      if(f<nF-1){for(const [ax,ay] of D4)sideQ(pit,x,y,ax,ay,H,2*H);botQ(pit,x,y,2*H)}
-      else for(const [ax,ay] of D4)sideQ(pit,x,y,ax,ay,0,-H)}
+    if(grid[i]===6&&f===0){for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(grid[n]===6)continue;
+        sideQ(pit,pc,x,y,dx,dy,0,-0.8,C0,C1);sideQ(pit,pc,x,y,dx,dy,-0.8,-7,C1,C2);sideQ(pit,pc,x,y,dx,dy,-7,-40,C2,C3)}
+      botQ(pit,pc,x,y,-40,C3)}
+    if(hole(i))for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(!hole(n))sideQ(pit,pc,x,y,dx,dy,H,FH,SLABC,SLABC)}
   }
-  if(pit.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pit,3));level.add(new THREE.Mesh(g,VOIDM))}
-  if(steps.length){const sm=new THREE.InstancedMesh(box,FLOORM,steps.length);sm.receiveShadow=true;
-    steps.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);sm.setMatrixAt(k,m)});level.add(sm)}
+  if(pit.length){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pit,3));pg.setAttribute('color',new THREE.Float32BufferAttribute(pc,3));g.add(new THREE.Mesh(pg,PITM))}
+  // escaleras: 16 escalones de 25 cm en 4 m (abajo); barandilla alrededor del hueco (arriba)
+  const steps=[],rails=[];
+  for(const S of STAIRS){const bx=S.x0-S.dx*0.5,bz=S.y0-S.dy*0.5;
+    if(f===0)for(let k=0;k<16;k++){const a=(k+0.5)*0.25,h=(k+1)*FH/16;steps.push([bx+S.dx*a,h/2,bz+S.dy*a,S.dx?0.25:0.98,h,S.dy?0.25:0.98])}
+    else{const px=-S.dy,pz=S.dx,cx=bx+S.dx*2,cz=bz+S.dy*2;
+      for(const sd of [-1,1]){const ex=cx+px*0.47*sd,ez=cz+pz*0.47*sd;rails.push([ex,1.0,ez,S.dx?4:0.06,0.06,S.dy?4:0.06]);
+        for(let k=0;k<=4;k++)rails.push([bx+S.dx*k+px*0.47*sd,0.5,bz+S.dy*k+pz*0.47*sd,0.05,1.0,0.05])}
+      rails.push([bx,1.0,bz,S.dx?0.06:0.98,0.06,S.dy?0.06:0.98]);rails.push([bx,0.5,bz,0.05,1,0.05])}}
+  if(steps.length){const sm=new THREE.InstancedMesh(box,FLOORM,steps.length);sm.receiveShadow=true;sm.castShadow=true;
+    steps.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);sm.setMatrixAt(k,m)});g.add(sm)}
+  if(rails.length){const rm=new THREE.InstancedMesh(box,RAILM,rails.length);
+    rails.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);rm.setMatrixAt(k,m)});g.add(rm)}
   // fluorescentes
-  lamps=F.lamps;
-  const pg=new THREE.PlaneGeometry(1.0,0.5);pg.rotateX(Math.PI/2);
-  const steady=lamps.filter(a=>!a.fl),flk=lamps.filter(a=>a.fl);
+  const lamps=F.lamps;
+  const pgeo=new THREE.PlaneGeometry(1.0,0.5);pgeo.rotateX(Math.PI/2);
+  const steady=lamps.filter(a=>!a.fl),flk=lamps.filter(a=>a.fl),rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2),one=new THREE.Vector3(1,1,1);
   for(const [list,mat] of [[steady,PANEL_S],[flk,PANEL_F]]){
     if(!list.length)continue;
-    const pm=new THREE.InstancedMesh(pg,mat,list.length);
-    list.forEach((a,k)=>{m.makeTranslation(a.x,H-0.008,a.z);pm.setMatrixAt(k,m);pm.setColorAt(k,new THREE.Color(a.dead?0:1,0,0))});
-    level.add(pm);
+    const pm=new THREE.InstancedMesh(pgeo,mat,list.length);
+    list.forEach((a,k)=>{v3.set(a.x,H-0.008,a.z);m.compose(v3,a.r?rq:q,one);pm.setMatrixAt(k,m);pm.setColorAt(k,new THREE.Color(a.dead?0:1,0,0))});
+    g.add(pm);
   }
   const lit=steady.filter(a=>!a.dead);
   const sg=new THREE.CylinderGeometry(0.45,1.25,H-0.02,20,1,true);
   const shafts=new THREE.InstancedMesh(sg,shaftMat,Math.max(1,lit.length));shafts.count=lit.length;
   lit.forEach((a,k)=>{m.makeTranslation(a.x,H/2-0.01,a.z);shafts.setMatrixAt(k,m)});
-  level.add(shafts);
-  if(F.lm8){lmData.set(F.lm8);lmF.set(F.lmF);lmTex.needsUpdate=true}
+  g.add(shafts);
+  return g;
+}
+let levels=[];
+function buildWorld(){
+  scene.remove(level);level.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+  level=new THREE.Group();scene.add(level);levels=[];
+  for(let f=0;f<nF;f++){const g=buildFloorMesh(f);level.add(g);levels.push(g)}
+  setF(curF<nF?curF:0);
+}
+// piso activo (según la altura del jugador): colisiones, luces cercanas y oclusión de ese piso
+function setCur(f){
+  curF=f;setF(f);const F=FLD[f];lamps=F.lamps;if(F.occ)occ.set(F.occ);
   for(const s of DL){s.lamp=null;s.cur=0;s.l.intensity=0}dlT=0;
-  for(const n of notes)n.g.visible=!n.taken&&n.f===f&&!TEST;
-  if(doorG)doorG.visible=exitF===f;
+  for(const n of notes)n.g.visible=!n.taken&&!TEST;
+  if(doorG)doorG.visible=true;
   exitLight.intensity=exitF===f&&signMat&&signMat.map===signOpen?16:0;
 }
 
@@ -1406,7 +1480,7 @@ function newGame(){
   flReset();P.alive=true;P.escaped=false;
   buildLevel();
   fadeEl.style.opacity=0;
-  Object.assign(P,{x:START.x,z:START.y,px:START.x,pz:START.y,fall:0,stT:0,stam:1,tired:false,notes:0,pitch:0,bob:0,ba:0,cw:0,crouchT:false,runT:false,slideT:0});$('bCr').classList.remove('on');whT=0;$('bWh').classList.remove('cd');elapsed=0;
+  Object.assign(P,{x:START.x,z:START.y,px:START.x,pz:START.y,y:0,vy:0,gr:true,fallS:false,stam:1,tired:false,notes:0,pitch:0,bob:0,ba:0,cw:0,crouchT:false,runT:false,slideT:0});$('bCr').classList.remove('on');whT=0;$('bWh').classList.remove('cd');elapsed=0;
   {let best=[0,1,0];for(const [dx,dy] of D4){let k=1;while(grid[gi(START.x+dx*k,START.y+dy*k)]===0)k++;if(k>best[2])best=[dx,dy,k]}P.yaw=Math.atan2(-best[0],-best[1])}
   signMat.map=signShut;$('notes').textContent='NOTAS 0/'+NOTES;
 }
@@ -1506,11 +1580,11 @@ function pickTarget(){
 }
 function mirrorClark(dt){
   const c=MP.clark;let moved=0;
-  if(c){E.f=c.L||0;const px=E.x,pz=E.z,k=Math.min(1,dt*10);
+  if(c){E.f=c.L||0;E.y=c.h||0;const px=E.x,pz=E.z,k=Math.min(1,dt*10);
     if(Math.hypot(c.x-E.x,c.z-E.z)>3){E.x=c.x;E.z=c.z}else{E.x+=(c.x-E.x)*k;E.z+=(c.z-E.z)*k}
     moved=dt>0?Math.hypot(E.x-px,E.z-pz)/dt:0;E.face=lerpAng(E.face,c.f,Math.min(1,dt*10));if(E.state!=='caught')E.state=c.s;C.frozen=!!c.fr}
   E.speed+=(moved-E.speed)*Math.min(1,dt*8);
-  holder.position.set(E.x,0,E.z);holder.rotation.y=E.face;animateClark(dt,E.speed);
+  holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;animateClark(dt,E.speed);
 }
 function becomeGhost(won){
   P.alive=false;P.escaped=won;AV.g.visible=false;
@@ -1520,7 +1594,7 @@ function becomeGhost(won){
 function netNote(k){netPush({t:'n',k})}
 function netPush(ev){if(!MP.active||!NET.F)return;const F=NET.F;F.push(F.ref(F.db,'game/'+MP.rid+'/ev'),{...ev,u:NET.user.id,nm:NET.user.name,r:MP.round}).catch(()=>{})}
 function netSendMe(){if(!MP.active)return;const F=NET.F;
-  F.set(F.ref(F.db,'game/'+MP.rid+'/p/'+NET.user.id),{L:curF,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),c:+P.cw.toFixed(2),f:FL.on?1:0,ch:pick,a:P.alive===false?0:1,nm:NET.user.name,r:MP.round}).catch(()=>{})}
+  F.set(F.ref(F.db,'game/'+MP.rid+'/p/'+NET.user.id),{L:curF,h:+P.y.toFixed(2),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),c:+P.cw.toFixed(2),f:FL.on?1:0,ch:pick,a:P.alive===false?0:1,nm:NET.user.name,r:MP.round}).catch(()=>{})}
 function startOnline(r){
   if(MP.active&&MP.round===r.round)return;
   netStop();
@@ -1546,7 +1620,7 @@ function netStop(){MP.unsub.forEach(f=>{try{f()}catch(e){}});MP.unsub=[];for(con
 function netTick(dt){
   if(!MP.active)return;
   MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=0.1;netSendMe();
-    if(MP.host){const F=NET.F;F.set(F.ref(F.db,'game/'+MP.rid+'/clark'),{L:E.f,x:+E.x.toFixed(2),z:+E.z.toFixed(2),f:+E.face.toFixed(2),s:E.state==='caught'?'wander':E.state,fr:C.frozen?1:0,r:MP.round}).catch(()=>{});
+    if(MP.host){const F=NET.F;F.set(F.ref(F.db,'game/'+MP.rid+'/clark'),{L:E.f,h:+(E.y||0).toFixed(2),x:+E.x.toFixed(2),z:+E.z.toFixed(2),f:+E.face.toFixed(2),s:E.state==='caught'?'wander':E.state,fr:C.frozen?1:0,r:MP.round}).catch(()=>{});
       // fin de ronda: nadie sigue vivo
       const alive=(P.alive!==false?1:0)+Object.values(MP.remotes).filter(r=>r.alive).length;
       if(!alive&&!MP.ended){MP.ended=true;setTimeout(()=>netPush({t:'end'}),2500)}}}
@@ -1563,7 +1637,7 @@ function remoteUpdate(id,p){
   let r=MP.remotes[id];
   if(!r){r=MP.remotes[id]={id,x:p.x,z:p.z,y:p.y,tx:p.x,tz:p.z,ty:p.y,cw:0,tc:0,ch:null,g:new THREE.Group(),rig:null,ph:0,w:0,alive:true,nm:p.nm||'Jugador'};
     scene.add(r.g);r.tag=nameTag(r.nm);r.tag.position.y=PH+0.35;r.g.add(r.tag)}
-  r.L=p.L||0;r.tx=p.x;r.tz=p.z;r.ty=p.y;r.tc=p.c||0;r.alive=p.a!==0;r.fl=p.f;
+  r.L=p.L||0;r.th=p.h||0;r.tx=p.x;r.tz=p.z;r.ty=p.y;r.tc=p.c||0;r.alive=p.a!==0;r.fl=p.f;
   if(p.ch&&p.ch!==r.ch){r.ch=p.ch;const want=p.ch;
     loadGLB(want==='tsd'?'tsdData':'mewttyData').then(g=>{if(r.ch!==want||!MP.remotes[id])return;if(r.rig)r.g.remove(r.rig.root);r.rig=rigR6(g.scene,i=>/^Player/i.test(i.o.name));r.g.add(r.rig.root)}).catch(()=>{})}
 }
@@ -1573,7 +1647,7 @@ function animRemote(r,dt){
   if(Math.hypot(r.tx-r.x,r.tz-r.z)>4){r.x=r.tx;r.z=r.tz}else{r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k}
   r.y=lerpAng(r.y,r.ty,k);r.cw+=(r.tc-r.cw)*k;
   const dist=Math.hypot(r.x-px,r.z-pz),sp=dt>0?dist/dt:0;
-  r.g.visible=r.alive&&(r.L||0)===curF;r.g.position.set(r.x,0,r.z);r.g.rotation.y=r.y;
+  r.hh=(r.hh??r.th)+((r.th||0)-(r.hh??0))*k;r.g.visible=r.alive;r.g.position.set(r.x,r.hh,r.z);r.g.rotation.y=r.y;
   if(!r.rig)return;
   r.ph+=Math.PI*dist/(r.cw>0.5?0.55:(sp>2.6?1.45:0.9));r.w+=((sp>0.1?1:0)-r.w)*Math.min(1,dt*9);
   const run=sp>2.6?1:0,a=Math.sin(r.ph)*(0.6+0.35*run)*r.w,{L,A}=r.rig;
@@ -1675,30 +1749,13 @@ const clock=new THREE.Clock();
 function lerpAng(a,b,t){let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t}
 function fmt(s){return[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':')}
 
-function updateFall(dt){P.fall+=dt;const eye=EYE+(EYE_C-EYE)*P.cw,off=-4.9*P.fall*P.fall;
-  AV.g.visible=false;P.pitch+=(-0.9-P.pitch)*Math.min(1,dt*3);
-  camera.position.set(P.x,eye+off,P.z);camera.rotation.set(P.pitch,P.yaw,Math.sin(P.fall*5)*0.08);
-  fadeEl.style.opacity=Math.min(1,P.fall/1.1);
-  if(P.fall>1.25){P.fall=0;voidDeath()}}
-function respawn(){if(curF!==0)showFloor(0);P.x=P.px=START.x;P.z=P.pz=START.y;P.pitch=0;P.fall=0;P.stT=0;fadeEl.style.opacity=0}
+function respawn(){P.x=P.px=START.x;P.z=P.pz=START.y;P.y=0;P.vy=0;P.gr=true;P.fallS=false;P.pitch=0;if(curF!==0)setCur(0);fadeEl.style.opacity=0}
 function voidDeath(){
   if(TEST||P.alive===false){respawn();if(TEST)msg('Caíste al vacío. Vuelves al inicio.',2.5);return}
   if(MP.active){becomeGhost(false);respawn();msg('Caíste al vacío. Ahora eres espectador.',4);return}
   fadeEl.style.opacity=0;endGame(false,'void')}
-function updateStairs(dt){
-  P.stT-=dt;const t=Math.min(1,1-P.stT/1.1),eye=EYE+(EYE_C-EYE)*P.cw,sg=P.stUp?1:-1;
-  if(!P.stDone&&P.stT<=0.55){P.stDone=true;const st=P.stI,[dx,dy]=D4[(sdir[st]||1)-1];showFloor(P.stUp?1:0);
-    let n=P.stUp?st+dx+dy*N:st-dx-dy*N;if(grid[n]!==0||stair[n]){for(const [a,b] of D4){const k=st+a+b*N;if(grid[k]===0&&!stair[k]){n=k;break}}}
-    const nx=n%N,nz=(n/N)|0;P.yaw=Math.atan2(-(nx-st%N),-(nz-((st/N)|0)));P.x=P.px=nx;P.z=P.pz=nz;
-    msg(P.stUp?'Piso de arriba':'Piso de abajo',2)}
-  const off=P.stDone?-sg*(1-t)*0.8:sg*t*0.8;
-  fadeEl.style.opacity=Math.max(0,1-Math.abs(t-0.5)/0.5);
-  P.stStep-=dt;if(P.stStep<=0){P.stStep=0.17;sfxStep(0.18)}
-  AV.g.visible=false;camera.position.set(P.x,eye+off,P.z);camera.rotation.set(P.pitch,P.yaw,0);
-  if(P.stT<=0){P.stT=0;fadeEl.style.opacity=0}}
+const pBlk=(x,z,r,c)=>blocked(x,z,r,c)||stairWall(x,z,P.y,r)||railBlock(P.x,P.z,x,z,r);
 function updatePlayer(dt){
-  if(P.fall>0){updateFall(dt);return}
-  if(P.stT>0){updateStairs(dt);return}
   let f=0,s=0,sprintT=false;
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
   if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;
@@ -1723,19 +1780,24 @@ function updatePlayer(dt){
   if(sliding){
     P.slideT-=dt;P.slideV=Math.max(1.1,P.slideV*Math.exp(-dt*2.6));
     const mx=P.sdx*P.slideV*dt,mz=P.sdz*P.slideV*dt;
-    if(!blocked(P.x+mx,P.z,0.2,true))P.x+=mx;else P.slideT=Math.min(P.slideT,0.1);
-    if(!blocked(P.x,P.z+mz,0.2,true))P.z+=mz;else P.slideT=Math.min(P.slideT,0.1);
+    if(!pBlk(P.x+mx,P.z,0.2,true))P.x+=mx;else P.slideT=Math.min(P.slideT,0.1);
+    if(!pBlk(P.x,P.z+mz,0.2,true))P.z+=mz;else P.slideT=Math.min(P.slideT,0.1);
   }else if(len>0){
     f/=len;s/=len;
     const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
     const mx=(-sy*f+cy*s)*sp*dt,mz=(-cy*f-sy*s)*sp*dt;
-    if(!blocked(P.x+mx,P.z,0.2,P.crouch))P.x+=mx;
-    if(!blocked(P.x,P.z+mz,0.2,P.crouch))P.z+=mz;
+    if(!pBlk(P.x+mx,P.z,0.2,P.crouch))P.x+=mx;
+    if(!pBlk(P.x,P.z+mz,0.2,P.crouch))P.z+=mz;
   }
   const moved=Math.hypot(P.x-P.px,P.z-P.pz);P.px=P.x;P.pz=P.z;
-  {const ti=gi(tileOf(P.x),tileOf(P.z));
-   if(grid[ti]===6){P.fall=0.0001;sfxSlide();return}
-   if(nF>1&&stair[ti]&&Math.hypot(P.x-Math.round(P.x),P.z-Math.round(P.z))<0.3){P.stT=1.1;P.stI=ti;P.stUp=curF===0;P.stDone=false;P.stStep=0;return}}
+  // gravedad: se pisa el suelo más alto que quede debajo (suelo, escalón o piso de arriba); en el vacío no hay nada
+  {const g=surf(P.x,P.z,P.y);
+   if(P.y>g+0.01&&!(P.gr&&g>-50&&P.y-g<0.5)){P.vy-=20*dt;P.y=Math.max(g,P.y+P.vy*dt);P.gr=P.y<=g+0.01;if(P.gr)P.vy=0}
+   else{P.y=g;P.vy=0;P.gr=true}
+   if(P.y<-0.4&&!P.fallS){P.fallS=true;sfxSlide()}
+   fadeEl.style.opacity=P.y<-1?Math.min(1,(-P.y-1)/9):0;
+   if(P.y<-11){voidDeath();return}
+   const pf=nF>1&&P.y>FH*0.5?1:0;if(pf!==curF)setCur(pf)}
   // balanceo de cabeza ligado a los pasos: baja en cada pisada, se mece de lado cada dos pasos
   const stepLen=P.crouch?0.55:run?1.45:0.9,prevStep=Math.floor(P.bob/Math.PI);
   if(!sliding)P.bob+=Math.PI*moved/stepLen;
@@ -1747,19 +1809,19 @@ function updatePlayer(dt){
   AV.g.visible=true;AV.g.rotation.y=P.yaw;
   animateAvatar(sliding?0:moved,dt,sliding?0:dt>0?moved/dt:0,!view3,P.cw,run,sliding);
   if(view3){
-    AV.g.position.set(P.x,0,P.z);
-    const hx=P.x,hy=eye-0.05,hz=P.z,cp=Math.cos(P.pitch);
+    AV.g.position.set(P.x,P.y,P.z);
+    const hx=P.x,hy=P.y+eye-0.05,hz=P.z,cp=Math.cos(P.pitch);
     const fx=-sy*cp,fy=Math.sin(P.pitch),fz=-cy*cp,rx=cy,rz=-sy;
     let tx=hx-fx*2.1+rx*0.4,ty=hy-fy*2.1+0.3,tz=hz-fz*2.1+rz*0.4,k=1;
-    for(let i=1;i<=24;i++){const t=i/24,x=hx+(tx-hx)*t,y=hy+(ty-hy)*t,z=hz+(tz-hz)*t;if(camSolid(x,y,z)||y<0.12||y>H-0.12){k=Math.max(0,(i-1.5)/24);break}}
+    for(let i=1;i<=24;i++){const t=i/24,x=hx+(tx-hx)*t,y=hy+(ty-hy)*t,z=hz+(tz-hz)*t;const ry=y-curF*FH;if(camSolid(x,ry,z)||(ry<0.12&&P.y>-0.3)||ry>H-0.12){k=Math.max(0,(i-1.5)/24);break}}
     camera.position.set(hx+(tx-hx)*k,hy+(ty-hy)*k+vy*0.5,hz+(tz-hz)*k);
     camera.rotation.set(P.pitch,P.yaw,0);
   }else{
-    AV.g.position.set(P.x+sy*0.05,0,P.z+cy*0.05);AV.g.visible=true;
-    camera.position.set(P.x+cy*sx,eye+vy,P.z-sy*sx);
+    AV.g.position.set(P.x+sy*0.05,P.y,P.z+cy*0.05);AV.g.visible=true;
+    camera.position.set(P.x+cy*sx,P.y+eye+vy,P.z-sy*sx);
     camera.rotation.set(P.pitch,P.yaw,roll+(sliding?0.05*Math.min(1,P.slideT*3):0));
   }
-  updateFlashlight(dt,eye,vy);
+  updateFlashlight(dt,P.y+eye,vy);
   $('stam').firstElementChild.style.width=(P.stam*100)+'%';
   $('stam').firstElementChild.style.background=P.tired?'#ff4a3d':'';
 }
@@ -1770,13 +1832,18 @@ function updateEntity(dt){
   if(E.f!==curF)setF(E.f);
   try{clarkAI(dt)}finally{setF(curF)}
 }
-function clarkStairs(){const st=E.stI,up=E.f===0,[dx,dy]=D4[(FLD[E.f].sdir[st]||1)-1];E.f=up?1:0;setF(E.f);
-  let n=up?st+dx+dy*N:st-dx-dy*N;if(grid[n]!==0||stair[n]){for(const [a,b] of D4){const k=st+a+b*N;if(grid[k]===0&&!stair[k]){n=k;break}}}
-  E.x=n%N;E.z=(n/N)|0;E.path=[];E.repath=0;
+function clarkAfterStairs(){E.path=[];E.repath=0;
   if(E.wasChase){E.state='hunt';const t=pickTarget();if(t.ok&&t.f===E.f)E.path=pathTo(tileOf(E.x),tileOf(E.z),tileOf(t.x),tileOf(t.z));if(!E.path.length){E.state='wander';E.timer=0.5}}
   else{E.state='wander';E.timer=1.5}
   if(E.f===curF&&P.alive!==false)msg('Se oyen pasos en la escalera…',2.5)}
+function clarkWalkStairs(dt){const S=E.sw,px=E.x,pz=E.z;S.t=Math.min(1,S.t+(E.wasChase?3.0:1.4)*dt/S.len);
+  E.x=S.ax+(S.bx-S.ax)*S.t;E.z=S.az+(S.bz-S.az)*S.t;E.y=rampH(STAIRS[S.k],E.x,E.z);
+  E.face=lerpAng(E.face,Math.atan2(S.bx-S.ax,S.bz-S.az),Math.min(1,dt*8));
+  const mv=dt>0?Math.hypot(E.x-px,E.z-pz)/dt:0;E.speed+=(mv-E.speed)*Math.min(1,dt*10);
+  if(S.t>=1){E.f=S.to;E.y=E.f*FH;E.sw=null;setF(E.f);clarkAfterStairs()}
+  holder.position.set(E.x,E.y,E.z);holder.rotation.y=E.face;animateClark(dt,E.speed);entityFx(dt,mv)}
 function clarkAI(dt){
+  if(E.sw){clarkWalkStairs(dt);return}
   const tg=pickTarget(),me=tg.local,same=tg.f===E.f;
   const dx=tg.x-E.x,dz=tg.z-E.z,d=same?Math.hypot(dx,dz):99;
   const sees=tg.ok&&d<18&&los(E.x,E.z,tg.x,tg.z,tg.cw>0.5);
@@ -1785,12 +1852,13 @@ function clarkAI(dt){
   if((sees||d<3)&&E.state==='wander'){E.state=d>6?'stare':'chase';E.timer=1.6;if(me){if(E.state==='chase')sfxSting();else msg('Hay algo al fondo del pasillo…',2)}}
   if(E.state==='stare'&&E.timer<=0){E.state='chase';E.repath=0;if(me){sfxSting();msg('¡CORRE!',1.5)}}
   if(E.state==='chase'){if(sees)E.lostT=0;else{E.lostT+=dt;if(E.lostT>7){E.state='wander';E.path=[];if(me)msg('Sus pasos se alejan…',2.5)}}}
-  // si su presa está en el otro piso, va a la escalera más cercana (rápido si la perseguía)
+  // si su presa está en el otro piso, va a la escalera más cercana (rápido si la perseguía) y la sube/baja caminando
   if(E.state==='stairs'&&same&&tg.ok){E.state=E.wasChase?'chase':'wander';E.path=[];E.repath=0}
   if(nF>1&&tg.ok&&!same&&E.state!=='stairs'){E.otherT=(E.otherT||0)+dt;
-    if(((E.state==='chase'||E.state==='hunt')&&E.otherT>1.2)||E.otherT>20){const st=floorTiles.filter(i=>stair[i]);
-      if(st.length){const b=bfs(tileOf(E.x),tileOf(E.z)).dist;let best=-1;for(const i of st)if(b[i]>=0&&(best<0||b[i]<b[best]))best=i;
-        if(best>=0){E.wasChase=E.state==='chase'||E.state==='hunt';E.state='stairs';E.stI=best;E.path=pathTo(tileOf(E.x),tileOf(E.z),best%N,(best/N)|0);E.otherT=0}}}}
+    if(((E.state==='chase'||E.state==='hunt')&&E.otherT>1.2)||E.otherT>20){
+      const b=bfs(tileOf(E.x),tileOf(E.z)).dist;let best=-1,bd=1e9;
+      STAIRS.forEach((S,k)=>{const c=E.f===0?stairB(S):stairA(S);if(b[c]>=0&&b[c]<bd){bd=b[c];best=k}});
+      if(best>=0){const S=STAIRS[best],c=E.f===0?stairB(S):stairA(S);E.wasChase=E.state==='chase'||E.state==='hunt';E.state='stairs';E.sti=best;E.path=pathTo(tileOf(E.x),tileOf(E.z),c%N,(c/N)|0);E.otherT=0}}}
   else if(same)E.otherT=0;
   const et=[tileOf(E.x),tileOf(E.z)];
   let sp=0,tx,tz;
@@ -1806,7 +1874,9 @@ function clarkAI(dt){
     sp=3.2;if(!E.path.length){E.state='wander';E.timer=2.5}
   }else if(E.state==='stairs'){
     sp=E.wasChase?3.3:1.4;
-    if(!E.path.length){if(Math.hypot(E.x-E.stI%N,E.z-((E.stI/N)|0))<0.3){clarkStairs();sp=0}else{E.state='wander';E.timer=1}}
+    if(!E.path.length){const S=STAIRS[E.sti],B=stairB(S),A=stairA(S),from=E.f===0?B:A,to=E.f===0?A:B;
+      if(Math.hypot(E.x-from%N,E.z-((from/N)|0))<0.35){E.sw={k:E.sti,ax:from%N,az:(from/N)|0,bx:to%N,bz:(to/N)|0,len:SLEN+1,t:0,to:E.f===0?1:0};sp=0}
+      else{E.state='wander';E.timer=1}}
   }else if(E.state==='wander'){
     if(!E.path.length){
       if(E.timer<=0){
@@ -1828,7 +1898,7 @@ function clarkAI(dt){
   }
   if(E.state==='stare'||(E.state==='chase'&&sees))E.face=lerpAng(E.face,Math.atan2(dx,dz),Math.min(1,dt*10));
   if(!C.frozen)E.speed+=(moved-E.speed)*Math.min(1,dt*10);
-  holder.position.set(E.x,0,E.z);holder.rotation.y=E.face;
+  holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;
   animateClark(dt,E.speed);
   entityFx(dt,moved);
 }
@@ -1848,7 +1918,7 @@ function entityFx(dt,moved){
   const seen=sees&&(E.state==='chase'||E.state==='stare');
   $('redfx').style.opacity=seen?0.38+danger*0.2:(danger>0.3?0.1:0);
   beatT-=dt;if(beatT<=0&&(seen||d<20)){sfxThump(seen?0.45+danger*0.35:0.1+danger*0.35);beatT=seen?0.42-danger*0.12:1.3-danger*0.8}
-  if(P.alive!==false&&!(P.stT>0)&&!(P.fall>0)&&d<0.8&&cell(P.x,P.z)!==3){E.state='caught';caughtT=1.7;sfxScream();$('scare').hidden=false;$('hud').hidden=true;C.frozen=false}
+  if(P.alive!==false&&P.y>-0.5&&Math.abs((E.y||0)-P.y)<1.2&&d<0.8&&cell(P.x,P.z)!==3){E.state='caught';caughtT=1.7;sfxScream();$('scare').hidden=false;$('hud').hidden=true;C.frozen=false}
 }
 
 function updateCaught(dt){
@@ -1856,16 +1926,16 @@ function updateCaught(dt){
   caughtT-=dt;
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),dist=1.15+Math.max(0,caughtT-1.45)*1.6;
   E.x=P.x-sy*dist;E.z=P.z-cy*dist;E.face=Math.atan2(P.x-E.x,P.z-E.z);
-  holder.position.set(E.x,0,E.z);holder.rotation.y=E.face;
-  camera.position.set(P.x+(Math.random()-0.5)*0.05,EYE+(EYE_C-EYE)*P.cw+(Math.random()-0.5)*0.05,P.z);AV.g.visible=false;
+  holder.position.set(E.x,E.y||0,E.z);holder.rotation.y=E.face;
+  camera.position.set(P.x+(Math.random()-0.5)*0.05,P.y+EYE+(EYE_C-EYE)*P.cw+(Math.random()-0.5)*0.05,P.z);AV.g.visible=false;
   P.pitch+=(0.02-P.pitch)*Math.min(1,dt*20);
   camera.rotation.set(P.pitch+(Math.random()-0.5)*0.06,P.yaw+(Math.random()-0.5)*0.06,(Math.random()-0.5)*0.12);
   camera.fov=60+Math.random()*6;camera.updateProjectionMatrix();
   C.frozen=false;animateClark(dt*1.4,0);
   if(C.neck){holder.updateMatrixWorld(true);const n=C.neck.getWorldPosition(new THREE.Vector3());
-    const tx=P.x-sy*0.7,tz=P.z-cy*0.7,ty=EYE+(EYE_C-EYE)*P.cw-0.1;holder.position.x+=tx-n.x;holder.position.y+=ty-n.y;holder.position.z+=tz-n.z}
+    const tx=P.x-sy*0.7,tz=P.z-cy*0.7,ty=P.y+EYE+(EYE_C-EYE)*P.cw-0.1;holder.position.x+=tx-n.x;holder.position.y+=ty-n.y;holder.position.z+=tz-n.z}
   vhs.uniforms.uDanger.value=1.6+Math.random()*0.6;
-  if(caughtT<=0){$('scare').hidden=true;camera.fov=75;camera.updateProjectionMatrix();holder.position.y=0;if(MP.active){$('hud').hidden=false;E.state='wander';E.path=[];E.timer=2;becomeGhost(false)}else endGame(false)}
+  if(caughtT<=0){$('scare').hidden=true;camera.fov=75;camera.updateProjectionMatrix();holder.position.y=E.y||0;if(MP.active){$('hud').hidden=false;E.state='wander';E.path=[];E.timer=2;becomeGhost(false)}else endGame(false)}
 }
 
 function takeNote(n,who){
@@ -1877,7 +1947,7 @@ function takeNote(n,who){
 function updateWorld(dt){
   for(const n of notes){
     if(n.taken||n.f!==curF)continue;
-    n.g.position.y=0.6+Math.sin(elapsed*2+n.k)*0.06;n.g.children[0].rotation.y+=dt;
+    n.g.position.y=n.f*FH+0.6+Math.sin(elapsed*2+n.k)*0.06;n.g.children[0].rotation.y+=dt;
     if(P.alive!==false&&Math.hypot(n.g.position.x-P.x,n.g.position.z-P.z)<0.9){takeNote(n,null);netNote(notes.indexOf(n))}
   }
   if(P.alive===false)return;
@@ -1955,14 +2025,14 @@ function loop(){
     $('rec').style.visibility=(elapsed%1.2)<0.7?'visible':'hidden';
     if(whT>0){whT-=dt;if(whT<=0)$('bWh').classList.remove('cd')}
     if(E.state==='caught')updateCaught(dt);
-    else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0}else{updateEntity(dt);holder.visible=E.f===curF}if(state==='play'&&!TEST)updateWorld(dt)}
+    else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0}else{updateEntity(dt);holder.visible=true}if(state==='play'&&!TEST)updateWorld(dt)}
     netTick(dt);
     adapt(dt);
   }else if(state==='pause'&&MP.active){
     // en línea la partida no se detiene: Clark y los demás siguen
-    if(E.state!=='caught'){updateEntity(dt);holder.visible=E.f===curF}netTick(dt);
+    if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
   }else if(state==='menu'){
-    camera.position.set(P.x,EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
+    camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
   }
   updateLights(dt);
@@ -2018,17 +2088,19 @@ window.__dbg={P,E,camera,holder};
 /* ---------- Creador de chunks ----------
    Modo aparte (sin Clark). Cada chunk: c = tipos de celda (16×16), l = lámparas, d = dinteles, p = papel, w = peso. */
 const MAXC=40;
-// formato: W×H celdas; c = tipo ('.' fuera, 0 suelo, 1 pared, 2 baja, 3 hueco, 4 columna, 5 media, 6 vacío, 7 escalera),
-// l = lámpara (0-3), d = dintel; c2/l2/d2 = piso de arriba ('' = igual que abajo)
+// formato: W×H celdas; c = tipo ('.' fuera, 0 suelo, 1 pared, 2 baja, 3 hueco, 4 columna, 5 media, 6 vacío),
+// l = lámpara (1-3; 4-6 girada), d = dintel (1 auto, 2 horizontal, 3 vertical), o = pared suelta girada (1 horizontal, 2 vertical),
+// c2/l2/d2/o2 = piso de arriba ('' = igual que abajo), s = escaleras [x,y,dir] de 4 m que suben al piso de arriba
 function normCh(c){c=c||{};const W=Math.max(3,Math.min(MAXC,(c.W|0)||16)),Hh=Math.max(3,Math.min(MAXC,(c.H|0)||16)),n=W*Hh;
   const fx=(v,re,pad)=>String(v||'').slice(0,n).padEnd(n,pad).replace(re,pad);
   const two=typeof c.c2==='string'&&c.c2.length>0;
-  return {name:String(c.name||'Chunk').slice(0,20),W,H:Hh,c:fx(c.c,/[^.0-7]/g,'0'),l:fx(c.l,/[^0-3]/g,'0'),d:fx(c.d,/[^01]/g,'0'),
-    c2:two?fx(c.c2,/[^.0-7]/g,'.'):'',l2:two?fx(c.l2,/[^0-3]/g,'0'):'',d2:two?fx(c.d2,/[^01]/g,'0'):'',p:+c.p||0,w:+c.w||2,norot:!!c.norot}}
+  const s=(Array.isArray(c.s)?c.s:[]).filter(t=>Array.isArray(t)&&t.length===3&&t.every(Number.isInteger)&&t[2]>=0&&t[2]<4).map(t=>t.slice()).slice(0,8);
+  return {name:String(c.name||'Chunk').slice(0,20),W,H:Hh,c:fx(String(c.c||'').replace(/7/g,'0'),/[^.0-6]/g,'0'),l:fx(c.l,/[^0-6]/g,'0'),d:fx(c.d,/[^0-3]/g,'0'),o:fx(c.o,/[^0-2]/g,'0'),
+    c2:two?fx(c.c2.replace(/7/g,'0'),/[^.0-6]/g,'.'):'',l2:two?fx(c.l2,/[^0-6]/g,'0'):'',d2:two?fx(c.d2,/[^0-3]/g,'0'):'',o2:two?fx(c.o2,/[^0-2]/g,'0'):'',s,p:+c.p||0,w:+c.w||2,norot:!!c.norot}}
 const CH=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem('chunksV1')||'null')}catch(e){}v=v&&Array.isArray(v.list)?v:{list:[],cur:0,use:false};v.list=v.list.map(normCh);return v})();
 function saveCH(){try{localStorage.setItem('chunksV1',JSON.stringify(CH))}catch(e){}}
 const DEFAULT_CHUNKS=null; // aquí irán los chunks oficiales cuando el creador los mande
-const pubCh=c=>({name:c.name,W:c.W,H:c.H,c:c.c,l:c.l,d:c.d,c2:c.c2,l2:c.l2,d2:c.d2,p:c.p,w:c.w,norot:c.norot});
+const pubCh=c=>({name:c.name,W:c.W,H:c.H,c:c.c,l:c.l,d:c.d,o:c.o,c2:c.c2,l2:c.l2,d2:c.d2,o2:c.o2,s:c.s.map(t=>t.slice()),p:c.p,w:c.w,norot:c.norot});
 function chunkList(){if(CH.use&&CH.list.length)return CH.list.map(pubCh);return DEFAULT_CHUNKS?DEFAULT_CHUNKS.map(normCh):null}
 const SHAPES=[['sq','CUADRADO 16×16',16,16],['rect','RECTÁNGULO 26×12',26,12],['L','FORMA DE L',26,26],['irr','IRREGULAR',24,22],['big','GRANDE 32×32',32,32]];
 function shapeChunk(kind,name){
@@ -2039,38 +2111,64 @@ function shapeChunk(kind,name){
     c+=inside?'0':'.';l+=inside&&x%3===1&&y%3===1?'1':'0'}
   return normCh({name,W,H:Hh,c,l,p:0,w:2})}
 const TOOLCATS=[
-  ['SUELO','suelo, vacío, fuera',[['0','Suelo','#4a4226'],['6','Vacío (sin piso)','#000'],['.','Fuera del chunk','#1d1a12']]],
-  ['PAREDES','paredes, columnas, puertas',[['1','Pared','#e8d47a'],['5','Pared media','#c9b35a'],['2','Pared baja','#a38f42'],['4','Columna','#fff6c4'],['3','Hueco para gatear','#b0702e'],['D','Dintel (puerta)','#8fd3ff'],['!AB','Poner borde de pared','#e8d47a']]],
-  ['LUCES','lámparas',[['L1','Lámpara','#ffffff'],['L2','Lámpara que parpadea','#ffb347'],['L3','Lámpara fundida','#777'],['L0','Quitar lámpara','#333']]],
-  ['ESCALERAS','une el piso de abajo con el de arriba',[['7','Escalera','#c58cff'],['!CP','Copiar piso de abajo al de arriba','#6a5a36']]]];
-let ced=null,tool='1',painting=false,lastCell=-1,edL=0,zoom=1,panning=null;
+  ['SUELO','suelo, vacío, fuera',[['0','Suelo','#4a4226'],['6','Vacío (agujero sin fondo)','#000'],['.','Fuera del chunk','#1d1a12']]],
+  ['PAREDES','paredes, columnas, puertas (se giran)',[['1','Pared','#e8d47a'],['5','Pared media','#c9b35a'],['2','Pared baja','#a38f42'],['4','Columna','#fff6c4'],['3','Hueco para gatear','#b0702e'],['D','Dintel (puerta)','#8fd3ff'],['!AB','Poner borde de pared','#e8d47a']]],
+  ['LUCES','lámparas (se giran)',[['L1','Lámpara','#ffffff'],['L2','Lámpara que parpadea','#ffb347'],['L3','Lámpara fundida','#777'],['L0','Quitar lámpara','#333']]],
+  ['ESCALERAS','4 m, suben al piso de arriba (se giran)',[['7','Escalera','#c58cff'],['!CP','Copiar piso de abajo al de arriba','#6a5a36']]]];
+const SORD=[0,2,1,3],SARR=['→','↓','←','↑'];
+let ced=null,tool='1',painting=false,lastCell=-1,edL=0,zoom=1,panning=null,hov=-1,rotW=0,rotS=0,rotL=0,rotD=0;
 const cur=()=>CH.list[CH.cur];
 function setCh(str,i,v){return str.slice(0,i)+v+str.slice(i+1)}
-function ensureUp(c){if(!c.c2){c.c2=c.c;c.l2=c.l;c.d2=c.d}}
-const LK=()=>edL?['c2','l2','d2']:['c','l','d'];
-function autoBorder(c){if(edL)ensureUp(c);const [kc,kl,kd]=LK(),W=c.W,Hh=c.H,src=c[kc];let out=src,lm=c[kl],dd=c[kd];
+function ensureUp(c){if(!c.c2){c.c2=c.c;c.l2=c.l;c.d2=c.d;c.o2=c.o}}
+const LK=()=>edL?['c2','l2','d2','o2']:['c','l','d','o'];
+const toolClass=t=>'1523'.includes(t)&&t.length===1?'W':t==='7'?'S':t==='L1'||t==='L2'||t==='L3'?'L':t==='D'?'D':'';
+function rotLabel(){const k=toolClass(tool);
+  return k==='W'?['AUTO','—','|'][rotW]:k==='S'?SARR[rotS]:k==='L'?(rotL?'|':'—'):k==='D'?['AUTO','—','|'][rotD]:'·'}
+function rotTool(){const k=toolClass(tool);
+  if(k==='W')rotW=(rotW+1)%3;else if(k==='S')rotS=(rotS+1)%4;else if(k==='L')rotL^=1;else if(k==='D')rotD=(rotD+1)%3;
+  else{const c=cur();if(c){rotateChunk(c);saveCH();syncEd()}return}
+  syncTools();drawEd()}
+// escaleras del chunk: celdas que ocupan (abajo bloque de escalones, arriba hueco)
+function stairMap(c){const m=new Map();(c.s||[]).forEach(([x,y,dir],k)=>{const [dx,dy]=D4[dir];for(let j=0;j<SLEN;j++){const X=x+dx*j,Y=y+dy*j;if(X>=0&&Y>=0&&X<c.W&&Y<c.H)m.set(Y*c.W+X,{k,j})}});return m}
+function dropStairAt(c,i){const m=stairMap(c),h=m.get(i);if(h){c.s.splice(h.k,1);return true}return false}
+function placeStair(c,i){const x=i%c.W,y=(i/c.W)|0,dir=SORD[rotS],[dx,dy]=D4[dir],cells=[];
+  for(let j=0;j<SLEN;j++){const X=x+dx*j,Y=y+dy*j;if(X<0||Y<0||X>=c.W||Y>=c.H)return false;cells.push(Y*c.W+X)}
+  for(const k of cells)dropStairAt(c,k);
+  c.s.push([x,y,dir]);
+  for(const k of cells)for(const [kc,kl,kd,ko] of [['c','l','d','o'],['c2','l2','d2','o2']]){if(!c[kc])continue;c[kc]=setCh(c[kc],k,'0');c[kl]=setCh(c[kl],k,'0');c[kd]=setCh(c[kd],k,'0');c[ko]=setCh(c[ko],k,'0')}
+  return true}
+const RT=[2,3,1,0];
+function rotateChunk(c){const W=c.W,Hh=c.H,W2=Hh,H2=W;
+  const rs=(v,sw)=>{if(!v)return v;const a=new Array(W2*H2);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){let ch=v[y*W+x];if(sw)ch=String(sw(+ch));a[x*W2+(Hh-1-y)]=ch}return a.join('')};
+  c.c=rs(c.c);c.l=rs(c.l,swL);c.d=rs(c.d,swD);c.o=rs(c.o,swO);
+  if(c.c2){c.c2=rs(c.c2);c.l2=rs(c.l2,swL);c.d2=rs(c.d2,swD);c.o2=rs(c.o2,swO)}
+  c.s=c.s.map(([x,y,dir])=>[Hh-1-y,x,RT[dir]]);c.W=W2;c.H=H2}
+function autoBorder(c){if(edL)ensureUp(c);const [kc,kl,kd,ko]=LK(),W=c.W,Hh=c.H,src=c[kc],sm=stairMap(c);let out=src,lm=c[kl],dd=c[kd],oo=c[ko];
   const out_=(x,y)=>x<0||y<0||x>=W||y>=Hh||src[y*W+x]==='.';
-  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x,v=src[i];if(v==='.'||v==='7')continue;
-    if(out_(x-1,y)||out_(x+1,y)||out_(x,y-1)||out_(x,y+1)){out=setCh(out,i,'1');lm=setCh(lm,i,'0');dd=setCh(dd,i,'0')}}
-  c[kc]=out;c[kl]=lm;c[kd]=dd}
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x,v=src[i];if(v==='.'||sm.has(i))continue;
+    if(out_(x-1,y)||out_(x+1,y)||out_(x,y-1)||out_(x,y+1)){out=setCh(out,i,'1');lm=setCh(lm,i,'0');dd=setCh(dd,i,'0');oo=setCh(oo,i,'0')}}
+  c[kc]=out;c[kl]=lm;c[kd]=dd;c[ko]=oo}
 function resizeCh(c,W2,H2){const rs=(v,pad)=>{if(!v)return v;let o='';for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)o+=x<c.W&&y<c.H?v[y*c.W+x]:pad;return o};
-  c.c=rs(c.c,'0');c.l=rs(c.l,'0');c.d=rs(c.d,'0');if(c.c2){c.c2=rs(c.c2,'0');c.l2=rs(c.l2,'0');c.d2=rs(c.d2,'0')}c.W=W2;c.H=H2}
+  c.c=rs(c.c,'0');c.l=rs(c.l,'0');c.d=rs(c.d,'0');c.o=rs(c.o,'0');if(c.c2){c.c2=rs(c.c2,'0');c.l2=rs(c.l2,'0');c.d2=rs(c.d2,'0');c.o2=rs(c.o2,'0')}
+  c.s=c.s.filter(([x,y,dir])=>{const [dx,dy]=D4[dir],X=x+dx*(SLEN-1),Y=y+dy*(SLEN-1);return x<W2&&y<H2&&X>=0&&Y>=0&&X<W2&&Y<H2});c.W=W2;c.H=H2}
 function buildEditor(){
   ced=document.createElement('div');ced.id='ced';ced.hidden=true;document.body.appendChild(ced);
   let cats='';TOOLCATS.forEach(([t,sub,list],k)=>{cats+='<details class="ccat"'+(k===1?' open':'')+'><summary>'+t+' <small>· '+sub+'</small></summary><div class="cedtools">'+
     list.map(([id,n,col])=>'<button class="ctool'+(id[0]==='!'?' act':'')+'" data-k="'+id+'"><i style="background:'+col+'"></i>'+n+'</button>').join('')+'</div></details>'});
   ced.innerHTML=`<div class="cedwrap"><div class="cedgrid">
-   <div class="cedbar"><button id="cedZo" aria-label="Alejar">−</button><button id="cedZi" aria-label="Acercar">+</button><button id="cedPan">✋ MOVER</button><span class="sep"></span>
-    <b style="font-size:12px">PISO:</b><button id="cedF0">ABAJO</button><button id="cedF1">ARRIBA</button><span id="cedInfo" style="font-size:12px;opacity:.75"></span></div>
+   <div class="cedbar"><button id="cedZo" aria-label="Alejar">−</button><button id="cedZi" aria-label="Acercar">+</button><button id="cedPan">✋ MOVER</button>
+    <button id="cedRot" class="rot">↻ GIRAR <b id="cedRotL"></b></button><span id="cedInfo" style="font-size:12px;opacity:.75"></span></div>
+   <div id="cedFloorTag"></div>
    <div id="cedScroll"><canvas id="cedCv"></canvas></div>
-   <p class="cedhint">Toca o arrastra para pintar (1 cuadrito = 1 m). Lo oscuro rayado queda fuera del chunk: así haces formas en L o irregulares. Con ✋ MOVER arrastras la vista cuando está acercada.</p></div>
+   <p class="cedhint">Toca o arrastra para pintar (1 cuadrito = 1 m). Lo rayado oscuro queda fuera del chunk (para formas en L o irregulares). ↻ GIRAR (o tecla R) gira la pieza elegida; sin pieza que girar, gira el chunk entero.</p></div>
   <div class="cedside">
    <div class="row"><b class="lbl" style="margin:0">CREADOR DE CHUNKS</b><button class="ghost small" id="cedClose">CERRAR</button></div>
+   <div class="cedfloors"><button id="cedF0">⬇ PISO DE ABAJO</button><button id="cedF1">⬆ PISO DE ARRIBA</button></div>
    <div class="row"><select id="cedSel"></select><button class="small" id="cedNew">NUEVO</button><button class="ghost small" id="cedDup">DUPLICAR</button><button class="ghost small" id="cedDel">BORRAR</button></div>
    <div id="cedShapes" hidden>${SHAPES.map(s=>'<button class="ghost small" data-sh="'+s[0]+'">'+s[1]+'</button>').join('')}</div>
    <div class="row"><input id="cedName" maxlength="20" placeholder="Nombre del chunk"><label>Papel <select id="cedPaper"><option value="0">Clásico</option><option value="1">Rayas</option><option value="2">Manchado</option></select></label></div>
-   <div class="row"><label>Tamaño <input type="number" id="cedSW" min="3" max="${MAXC}"> × <input type="number" id="cedSH" min="3" max="${MAXC}"> m</label><button class="ghost small" id="cedSize">APLICAR</button></div>
-   <div class="row"><label>Frecuencia <select id="cedW"><option value="1">Rara</option><option value="2">Normal</option><option value="4">Común</option><option value="8">Muy común</option></select></label><label><input type="checkbox" id="cedNoRot"> No girar</label></div>
+   <div class="row"><label>Tamaño <input type="number" id="cedSW" min="3" max="${MAXC}"> × <input type="number" id="cedSH" min="3" max="${MAXC}"> m</label><button class="ghost small" id="cedSize">APLICAR</button><button class="ghost small" id="cedRotC">↻ GIRAR CHUNK</button></div>
+   <div class="row"><label>Frecuencia <select id="cedW"><option value="1">Rara</option><option value="2">Normal</option><option value="4">Común</option><option value="8">Muy común</option></select></label><label><input type="checkbox" id="cedNoRot"> No girar al generar</label></div>
    <div id="cedTools">${cats}</div>
    <div class="row"><button class="small" id="cedTest1">PROBAR ESTE CHUNK</button><button class="small" id="cedTestAll">PROBAR MAPA</button></div>
    <label class="cedchk"><input type="checkbox" id="cedUse"> Usar mis chunks al jugar (en línea los recibe toda la sala)</label>
@@ -2080,24 +2178,31 @@ function buildEditor(){
   ced.querySelectorAll('details.ccat').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)ced.querySelectorAll('details.ccat').forEach(o=>{if(o!==d)o.open=false})}));
   ced.querySelectorAll('.ctool').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=cur();
     if(k==='!AB'){if(c){autoBorder(c);saveCH();drawEd()}return}
-    if(k==='!CP'){if(c){c.c2=c.c;c.l2=c.l;c.d2=c.d;edL=1;saveCH();syncEd()}return}
-    tool=k;syncTools()});
+    if(k==='!CP'){if(c){c.c2=c.c;c.l2=c.l;c.d2=c.d;c.o2=c.o;edL=1;saveCH();syncEd()}return}
+    tool=k;syncTools();drawEd()});
   ['pointerdown','touchstart','mousedown','wheel','keydown','keyup'].forEach(ev=>ced.addEventListener(ev,e=>e.stopPropagation(),{passive:ev!=='keydown'&&ev!=='keyup'}));
+  addEventListener('keydown',e=>{if(ced&&!ced.hidden&&e.code==='KeyR'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();rotTool()}},true);
   const cv=$('cedCv'),box=$('cedScroll');
   const cellAt=e=>{const c=cur(),r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*c.W),y=Math.floor((e.clientY-r.top)/r.height*c.H);return x<0||y<0||x>=c.W||y>=c.H?-1:y*c.W+x};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);
     if(tool==='M'){panning={x:e.clientX,y:e.clientY,sl:box.scrollLeft,st:box.scrollTop};return}
-    painting=true;lastCell=-1;paint(cellAt(e))});
-  cv.addEventListener('pointermove',e=>{if(panning){box.scrollLeft=panning.sl-(e.clientX-panning.x);box.scrollTop=panning.st-(e.clientY-panning.y);return}if(painting)paint(cellAt(e))});
+    const i=cellAt(e),c=cur();
+    if(tool==='7'){if(c&&i>=0){if(!placeStair(c,i))msg('La escalera no cabe ahí (mide 4 m). Gírala o muévela.',2.5);saveCH();drawEd()}return}
+    painting=true;lastCell=-1;paint(i)});
+  cv.addEventListener('pointermove',e=>{if(panning){box.scrollLeft=panning.sl-(e.clientX-panning.x);box.scrollTop=panning.st-(e.clientY-panning.y);return}
+    if(painting)paint(cellAt(e));else{const i=cellAt(e);if(i!==hov){hov=i;drawEd()}}});
+  cv.addEventListener('pointerleave',()=>{if(!painting&&hov>=0){hov=-1;drawEd()}});
   const up=()=>{panning=null;if(painting){painting=false;saveCH()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   $('cedZi').onclick=()=>{zoom=Math.min(4,zoom*1.5);drawEd()};$('cedZo').onclick=()=>{zoom=Math.max(1,zoom/1.5);drawEd()};
   $('cedPan').onclick=()=>{tool=tool==='M'?'1':'M';syncTools()};
+  $('cedRot').onclick=rotTool;
+  $('cedRotC').onclick=()=>{const c=cur();if(c){rotateChunk(c);saveCH();syncEd()}};
   $('cedF0').onclick=()=>{edL=0;syncEd()};$('cedF1').onclick=()=>{const c=cur();if(c){ensureUp(c);saveCH()}edL=1;syncEd()};
   $('cedClose').onclick=closeEditor;
   $('cedSel').onchange=e=>{CH.cur=+e.target.value;saveCH();syncEd()};
   $('cedNew').onclick=()=>{$('cedShapes').hidden=!$('cedShapes').hidden};
   ced.querySelectorAll('#cedShapes button').forEach(b=>b.onclick=()=>{CH.list.push(shapeChunk(b.dataset.sh,'Chunk '+(CH.list.length+1)));CH.cur=CH.list.length-1;$('cedShapes').hidden=true;edL=0;zoom=1;saveCH();syncEd()});
-  $('cedDup').onclick=()=>{const c=cur();if(!c)return;CH.list.push(normCh({...c,name:(c.name+' copia').slice(0,20)}));CH.cur=CH.list.length-1;saveCH();syncEd()};
+  $('cedDup').onclick=()=>{const c=cur();if(!c)return;CH.list.push(normCh({...pubCh(c),name:(c.name+' copia').slice(0,20)}));CH.cur=CH.list.length-1;saveCH();syncEd()};
   $('cedDel').onclick=()=>{if(!cur())return;if(!$('cedDel').dataset.sure){$('cedDel').dataset.sure=1;$('cedDel').textContent='¿SEGURO?';setTimeout(()=>{delete $('cedDel').dataset.sure;$('cedDel').textContent='BORRAR'},2500);return}
     CH.list.splice(CH.cur,1);CH.cur=Math.max(0,CH.cur-1);saveCH();syncEd();delete $('cedDel').dataset.sure;$('cedDel').textContent='BORRAR'};
   $('cedName').oninput=e=>{const c=cur();if(c){c.name=e.target.value.slice(0,20);saveCH();syncSel()}};
@@ -2118,47 +2223,59 @@ function buildEditor(){
     catch(e){$('cedPaste').textContent='NO VÁLIDO';setTimeout(()=>$('cedPaste').textContent='PEGAR',1500)}};
   addEventListener('resize',()=>{if(!ced.hidden)drawEd()});
 }
-function paint(i){const c=cur();if(!c||i<0||i===lastCell)return;lastCell=i;if(edL)ensureUp(c);const [kc,kl,kd]=LK(),v=c[kc][i];
-  if(tool[0]==='L'){if(tool[1]!=='0'&&v!=='0'&&v!=='7')c[kc]=setCh(c[kc],i,'0');c[kl]=setCh(c[kl],i,tool[1])}
-  else if(tool==='D'){if(v==='0')c[kd]=setCh(c[kd],i,c[kd][i]==='1'?'0':'1')}
-  else{const was7=v==='7';c[kc]=setCh(c[kc],i,tool);if(tool!=='0'){c[kl]=setCh(c[kl],i,'0');c[kd]=setCh(c[kd],i,'0')}
-    // la escalera une los dos pisos: se pone (o se quita) en ambos
-    if(c.c2&&(tool==='7'||was7)){const o=edL?'c':'c2';c[o]=setCh(c[o],i,tool==='7'?'7':'0')}}
+function paint(i){const c=cur();if(!c||i<0||i===lastCell)return;lastCell=i;if(edL)ensureUp(c);const [kc,kl,kd,ko]=LK(),v=c[kc][i];
+  if(tool[0]==='L'){if(stairMap(c).has(i))return;if(tool[1]!=='0'&&v!=='0')c[kc]=setCh(c[kc],i,'0');c[kl]=setCh(c[kl],i,tool[1]==='0'?'0':String(+tool[1]+(rotL?3:0)))}
+  else if(tool==='D'){if(v==='0'&&!stairMap(c).has(i))c[kd]=setCh(c[kd],i,c[kd][i]!=='0'?'0':String(rotD+1))}
+  else{dropStairAt(c,i);c[kc]=setCh(c[kc],i,tool);c[ko]=setCh(c[ko],i,toolClass(tool)==='W'?String(rotW):'0');
+    if(tool!=='0'){c[kl]=setCh(c[kl],i,'0');c[kd]=setCh(c[kd],i,'0')}}
   drawEd()}
 function drawEd(){const c=cur(),cv=$('cedCv');if(!c)return;const W=c.W,Hh=c.H,up=edL&&c.c2;
-  const C=up?c.c2:c.c,Lm=up?c.l2:c.l,Dd=up?c.d2:c.d;
-  const box=$('cedScroll'),mob=document.body.classList.contains('mobile'),aw=Math.max(150,box.parentElement.clientWidth-4),ah=Math.max(150,innerHeight-(mob?90:130));
+  const C=up?c.c2:c.c,Lm=up?c.l2:c.l,Dd=up?c.d2:c.d,Oo=up?c.o2:c.o,sm=stairMap(c);
+  const box=$('cedScroll'),mob=document.body.classList.contains('mobile'),aw=Math.max(150,box.parentElement.clientWidth-4),ah=Math.max(150,innerHeight-(mob?110:150));
   const fit=Math.max(4,Math.floor(Math.min(aw/W,ah/Hh))),s0=Math.max(4,Math.floor(fit*zoom)),dpr=Math.min(2,devicePixelRatio||1);
   cv.style.width=W*s0+'px';cv.style.height=Hh*s0+'px';cv.width=W*s0*dpr;cv.height=Hh*s0*dpr;box.style.maxHeight=ah+'px';box.style.maxWidth=aw+'px';
   const g=cv.getContext('2d'),s=s0*dpr;
   const at=(x,y)=>x<0||y<0||x>=W||y>=Hh?'.':C[y*W+x];
   const wl=t=>t==='1'||t==='2'||t==='3'||t==='4'||t==='5';
-  const lin=(x,y)=>x>=0&&y>=0&&x<W&&y<Hh&&Dd[y*W+x]==='1'&&at(x,y)==='0';
+  const lin=(x,y)=>x>=0&&y>=0&&x<W&&y<Hh&&Dd[y*W+x]!=='0'&&at(x,y)==='0';
   const arm=(x,y)=>(x<0||y<0||x>=W||y>=Hh)?false:wl(at(x,y))||lin(x,y);
   const WC={'1':'#e8d47a','5':'#c9b35a','2':'#a38f42','3':'#b0702e','4':'#fff6c4'};
   for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const t=at(x,y),X=x*s,Y=y*s;
     if(t==='.'){g.fillStyle='#0d0b07';g.fillRect(X,Y,s,s);g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;g.beginPath();g.moveTo(X,Y+s);g.lineTo(X+s,Y);g.stroke()}
-    else if(t==='6'){g.fillStyle='#000';g.fillRect(X,Y,s,s);g.fillStyle='rgba(150,20,20,.55)';g.fillRect(X+s*0.45,Y+s*0.45,s*0.1,s*0.1)}
-    else if(t==='7'){g.fillStyle='#4a4226';g.fillRect(X,Y,s,s);g.fillStyle='#c58cff';for(let k=0;k<4;k++)g.fillRect(X+s*0.1,Y+s*(0.12+k*0.21),s*0.8,s*0.1)}
+    else if(t==='6'){const gr=g.createRadialGradient(X+s/2,Y+s/2,0,X+s/2,Y+s/2,s*0.7);gr.addColorStop(0,'#000');gr.addColorStop(1,'#2a2410');g.fillStyle=gr;g.fillRect(X,Y,s,s)}
     else{g.fillStyle='#4a4226';g.fillRect(X,Y,s,s)}}
   g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;
   for(let k=1;k<W;k++){g.beginPath();g.moveTo(k*s,0);g.lineTo(k*s,cv.height);g.stroke()}
   for(let k=1;k<Hh;k++){g.beginPath();g.moveTo(0,k*s);g.lineTo(cv.width,k*s);g.stroke()}
-  // paredes como en el juego: finas, con brazos hacia sus vecinas (y hacia los dinteles)
+  // escaleras: abajo, escalones (más claros arriba); arriba, hueco con barandilla
+  (c.s||[]).forEach(([x,y,dir])=>{const [dx,dy]=D4[dir];
+    for(let j=0;j<SLEN;j++){const X=(x+dx*j)*s,Y=(y+dy*j)*s;if(x+dx*j<0||y+dy*j<0||x+dx*j>=W||y+dy*j>=Hh)continue;
+      if(!edL){for(let q=0;q<4;q++){const u=(j*4+q)/16,l=Math.round(70+u*130);g.fillStyle=`rgb(${l},${Math.round(l*0.7)},${Math.round(l*1.05)})`;
+          if(dx)g.fillRect(X+(dx>0?q:3-q)*s/4,Y+s*0.04,s/4,s*0.92);else g.fillRect(X+s*0.04,Y+(dy>0?q:3-q)*s/4,s*0.92,s/4)}}
+      else{g.fillStyle='#000';g.fillRect(X,Y,s,s);g.strokeStyle='#9a9a90';g.lineWidth=Math.max(1,s*0.06);g.strokeRect(X+s*0.05,Y+s*0.05,s*0.9,s*0.9)}}
+    const ax=x+dx*(edL?SLEN:0),ay=y+dy*(edL?SLEN:0);
+    g.fillStyle='#fff';g.font=`bold ${Math.round(s*0.8)}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(SARR[SORD.indexOf(dir)],(x+dx*1.5+0.5)*s,(y+dy*1.5+0.5)*s);
+    if(edL&&ax>=0&&ay>=0&&ax<W&&ay<Hh){g.strokeStyle='#c58cff';g.lineWidth=Math.max(1,s*0.08);g.strokeRect(ax*s+s*0.1,ay*s+s*0.1,s*0.8,s*0.8)}});
+  // paredes como en el juego: finas, con brazos hacia sus vecinas (y hacia los dinteles); las sueltas giradas, en su eje
   for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const t=at(x,y),X=x*s,Y=y*s;if(!wl(t))continue;g.fillStyle=WC[t];
     if(t==='4'){g.fillRect(X+s*0.275,Y+s*0.275,s*0.45,s*0.45);continue}
-    const a=s*0.4,b=s*0.2;g.fillRect(X+a,Y+a,b,b);
-    if(arm(x+1,y))g.fillRect(X+a,Y+a,s-a,b);if(arm(x-1,y))g.fillRect(X,Y+a,a+b,b);
-    if(arm(x,y+1))g.fillRect(X+a,Y+a,b,s-a);if(arm(x,y-1))g.fillRect(X+a,Y,b,a+b);
+    const a=s*0.4,b=s*0.2,o=Oo[y*W+x];g.fillRect(X+a,Y+a,b,b);
+    if(arm(x+1,y)||o==='1')g.fillRect(X+a,Y+a,s-a,b);if(arm(x-1,y)||o==='1')g.fillRect(X,Y+a,a+b,b);
+    if(arm(x,y+1)||o==='2')g.fillRect(X+a,Y+a,b,s-a);if(arm(x,y-1)||o==='2')g.fillRect(X+a,Y,b,a+b);
     if(t==='3'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(X+a+b*0.3,Y+a+b*0.3,b*0.4,b*0.4)}}
   for(let y=0;y<Hh-1;y++)for(let x=0;x<W-1;x++){const t=at(x,y);if(t!=='1'&&t!=='2'&&t!=='5')continue;if(at(x+1,y)!==t||at(x,y+1)!==t||at(x+1,y+1)!==t)continue;g.fillStyle=WC[t];g.fillRect(x*s+s*0.5,y*s+s*0.5,s,s)}
   for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const X=x*s,Y=y*s,i=y*W+x;
-    if(lin(x,y)){const sup=(a,b)=>arm(a,b)&&!lin(a,b)||lin(a,b),hz=sup(x-1,y)&&sup(x+1,y),ok=hz||sup(x,y-1)&&sup(x,y+1);g.fillStyle=ok?'#8fd3ff':'#ff5a4a';
-      if(hz||!ok)g.fillRect(X,Y+s*0.42,s,s*0.16);else g.fillRect(X+s*0.42,Y,s*0.16,s)}
-    const L=Lm[i];if(L!=='0'&&!wl(at(x,y))){g.fillStyle=L==='1'?'#ffffff':L==='2'?'#ffb347':'#777';g.fillRect(X+s*0.2,Y+s*0.36,s*0.6,s*0.28)}}
-  $('cedInfo').textContent=' '+W+' × '+Hh+' m'+(edL&&!c.c2?' (igual que abajo)':'');
+    if(lin(x,y)){const sup=(a,b)=>arm(a,b),hh=sup(x-1,y)&&sup(x+1,y),vv=sup(x,y-1)&&sup(x,y+1),dk=Dd[i],hz=dk==='2'||(dk==='1'&&hh),ok=dk==='2'?hh:dk==='3'?vv:hh||vv;
+      g.fillStyle=ok?'#8fd3ff':'#ff5a4a';if(hz)g.fillRect(X,Y+s*0.42,s,s*0.16);else g.fillRect(X+s*0.42,Y,s*0.16,s)}
+    const L=+Lm[i];if(L&&!wl(at(x,y))&&!sm.has(i)){const k=(L-1)%3;g.fillStyle=k===0?'#ffffff':k===1?'#ffb347':'#777';if(L>3)g.fillRect(X+s*0.36,Y+s*0.2,s*0.28,s*0.6);else g.fillRect(X+s*0.2,Y+s*0.36,s*0.6,s*0.28)}}
+  // vista previa de la pieza (con ratón)
+  if(hov>=0&&tool!=='M'){const x=hov%W,y=(hov/W)|0;g.lineWidth=Math.max(2,s*0.08);g.strokeStyle='rgba(255,255,255,.85)';
+    if(tool==='7'){const [dx,dy]=D4[SORD[rotS]];g.fillStyle='rgba(197,140,255,.35)';for(let j=0;j<SLEN;j++){const X=x+dx*j,Y=y+dy*j;if(X>=0&&Y>=0&&X<W&&Y<Hh){g.fillRect(X*s,Y*s,s,s)}}}
+    g.strokeRect(x*s+1,y*s+1,s-2,s-2)}
+  $('cedInfo').textContent=' '+W+' × '+Hh+' m';
+  const tag=$('cedFloorTag');tag.textContent=edL?'EDITANDO: PISO DE ARRIBA'+(c.c2?'':' (igual que el de abajo)'):'EDITANDO: PISO DE ABAJO';tag.className=edL?'up':'';
 }
-function syncTools(){document.querySelectorAll('#ced .ctool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool));$('cedPan').classList.toggle('on',tool==='M')}
+function syncTools(){document.querySelectorAll('#ced .ctool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool));$('cedPan').classList.toggle('on',tool==='M');$('cedRotL').textContent=rotLabel()}
 function syncSel(){const sel=$('cedSel');sel.innerHTML='';CH.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(c.name||'Chunk')+' ('+c.W+'×'+c.H+')';sel.appendChild(o)});sel.value=CH.cur}
 function syncEd(){if(!CH.list.length){CH.list.push(shapeChunk('L','Chunk 1'));CH.cur=0;saveCH()}CH.cur=Math.min(CH.cur,CH.list.length-1);const c=cur();
   syncSel();$('cedName').value=c.name||'';$('cedPaper').value=c.p||0;$('cedW').value=String(c.w||2);$('cedNoRot').checked=!!c.norot;$('cedUse').checked=!!CH.use;
@@ -2167,17 +2284,23 @@ function openEditor(){
   if(MP.active){msg('Sal de la partida en línea antes de abrir el creador.',3);chatSys('Sal de la partida en línea antes de abrir el creador.');return}
   if(!ced)buildEditor();
   if(state==='play'||state==='pause'){state='menu';$('hud').hidden=true;flReset();TEST=false;if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}}
-  const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;
+  const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;$('testF').hidden=true;
   ced.hidden=false;syncEd();
 }
 function closeEditor(){ced.hidden=true;$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
 function startTest(list,single){
   ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(normCh);CHUNK_SINGLE=!!single;
-  state='menu';start();$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;msg('Modo prueba: sin Clark. Toca ✕ arriba a la izquierda para volver al creador.',4);
+  state='menu';start();$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;$('testF').hidden=nF<2;
+  msg(nF>1?'Modo prueba: sin Clark. ⇅ OTRO PISO te lleva arriba o abajo; ✕ vuelve al creador.':'Modo prueba: sin Clark. Toca ✕ arriba a la izquierda para volver al creador.',4);
 }
+// en el modo prueba: saltar al otro piso (al suelo más cercano)
+{const b=document.createElement('button');b.id='testF';b.hidden=true;b.textContent='⇅ OTRO PISO';document.body.appendChild(b);
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(nF<2||state!=='play')return;const f=1-curF,T2=FLD[f].floorTiles;let best=-1,bd=1e9;
+   for(const i of T2){const d=Math.hypot(i%N-P.x,((i/N)|0)-P.z);if(d<bd){bd=d;best=i}}if(best<0)return;
+   P.x=P.px=best%N;P.z=P.pz=(best/N)|0;P.y=f*FH;P.vy=0;P.gr=true;setCur(f);msg(f?'Piso de arriba':'Piso de abajo',1.5)})}
 
 {const b=document.createElement('button');b.id='testX';b.hidden=true;b.textContent='✕ VOLVER AL CREADOR';document.body.appendChild(b);
- b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.fall=0;P.stT=0;fadeEl.style.opacity=0;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.y=0;P.vy=0;fadeEl.style.opacity=0;$('testF').hidden=true;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
    if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}openEditor()})}
 </script>
 </body>
