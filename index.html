@@ -1056,7 +1056,15 @@ function buildFloorMesh(f){
   for(const S of STAIRS){const bx=S.x0-S.dx*0.5,bz=S.y0-S.dy*0.5,T=TL[tk(S.x0+S.dx*2,S.y0+S.dy*2)],px=-S.dy,pz=S.dx,cx=bx+S.dx*2,cz=bz+S.dy*2;
     if(f===0){for(let k=0;k<16;k++){const a=(k+0.5)*0.25,h=(k+1)*FH/16;T.steps.push([bx+S.dx*a,h/2,bz+S.dy*a,S.dx?0.25:0.8,h,S.dy?0.25:0.8])}
       // paredes laterales de la escalera (hasta el piso de arriba, tapan también el borde del forjado)
-      for(const sd of [-1,1])T.boxes[paperOf(S.x0,S.y0)].push([cx+px*0.45*sd,cz+pz*0.45*sd,S.dx?4:0.1,S.dy?4:0.1,FH,0])}
+      // mismo grosor que las paredes del mapa, y unidas a ellas: brazos hasta las paredes vecinas y prolongación en los extremos
+      const pp=paperOf(S.x0,S.y0),full=(X,Y)=>X>=0&&Y>=0&&X<N&&Y<N&&(grid[gi(X,Y)]===1||grid[gi(X,Y)]===4);
+      const at=(a,o)=>[bx+S.dx*a+px*o,bz+S.dy*a+pz*o];
+      for(const sd of [-1,1]){let a0=0,a1=SLEN;
+        for(let k=-1;k<=SLEN;k++){const X=S.x0+S.dx*k+px*sd,Y=S.y0+S.dy*k+pz*sd;
+          if(!full(X,Y))continue;
+          if(k===-1)a0=-0.5-WT;if(k===SLEN)a1=SLEN+0.5+WT;
+          const [sx,sz]=at(k+0.5,0.75*sd);T.boxes[pp].push([sx,sz,S.dx?WT*2:0.5,S.dy?WT*2:0.5,FH,0])}
+        const [mx,mz]=at((a0+a1)/2,0.5*sd),L=a1-a0;T.boxes[pp].push([mx,mz,S.dx?L:WT*2,S.dy?L:WT*2,FH,0])}}
     else{for(const sd of [-1,1]){const ex=cx+px*0.4*sd,ez=cz+pz*0.4*sd;T.rails.push([ex,1.0,ez,S.dx?4:0.06,0.06,S.dy?4:0.06]);
         for(let k=0;k<=4;k++)T.rails.push([bx+S.dx*k+px*0.4*sd,0.5,bz+S.dy*k+pz*0.4*sd,0.05,1.0,0.05])}
       T.rails.push([bx,1.0,bz,S.dx?0.06:0.86,0.06,S.dy?0.06:0.86]);T.rails.push([bx,0.5,bz,0.05,1,0.05])}}
