@@ -28,7 +28,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #msg{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(680px,90vw);text-align:center;font-size:24px;opacity:0;transition:opacity .4s;background:rgba(0,0,0,.55);padding:10px 16px}
 #msg.on{opacity:1}
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(18,15,6,.86);padding:16px;overflow:auto}
-#menu{background:linear-gradient(90deg,rgba(18,15,6,.93) 0%,rgba(18,15,6,.85) 45%,rgba(18,15,6,.15) 75%)}
+#menu{background:linear-gradient(90deg,rgba(14,11,4,.94) 0%,rgba(14,11,4,.82) 36%,rgba(14,11,4,.3) 58%,rgba(14,11,4,0) 76%)}
 @media(min-width:761px){#menu{justify-items:start;padding-left:6vw}}
 @media(max-width:760px){#menu{background:rgba(18,15,6,.86)}}
 .ov[hidden]{display:none}
@@ -87,7 +87,7 @@ body.mobile .pc-only,body:not(.mobile) .mob-only{display:none}
 body.mobile h1{font-size:clamp(40px,14vh,76px)}
 body.mobile .sub{font-size:13px;line-height:1.35;max-width:520px}
 body.mobile .card{gap:8px}
-body.mobile #menu{justify-items:start;padding:10px 4vw;background:rgba(18,15,6,.86)}
+body.mobile #menu{justify-items:start;padding:10px 4vw;background:linear-gradient(90deg,rgba(14,11,4,.94) 0%,rgba(14,11,4,.85) 45%,rgba(14,11,4,.35) 64%,rgba(14,11,4,0) 80%)}
 body.mobile .stack>button{min-width:200px;min-height:50px}
 body.mobile #cfg{place-items:start center;padding:10px}
 body.mobile .cfghead h2{font-size:32px}
@@ -1513,6 +1513,36 @@ function toggleFS(){
 function fsFail(){const t='Este navegador no permite pantalla completa aquí. Prueba a abrir el juego en una pestaña propia.';if(state==='play')msg(t,4);else $('status').textContent=t}
 function clarkDone(){$('start').disabled=false;$('start').textContent='COMENZAR'}
 function msg(t,s=4){const m=$('msg');m.textContent=t;m.classList.add('on');msgTimer=s}
+// ---------- escena del menú principal (chunk diseñado por Mewtty) ----------
+// el personaje elegido está de verdad dentro de la sala, entre las columnas; al abrir, la cámara sube desde la alfombra
+const MENU_CHUNK={name:'Menú',W:10,H:10,c:'1111111100111111110011000000001111101101110000000111040000011100000001110400040111000000011111111111',l:'0000000000000000000000303030000000000000001010101000000000000010101010000000000000101010100000000000',d:'0000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000',o:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',c2:'',l2:'',d2:'',o2:'',s:[[8,3,3]],p:0,w:2,norot:true};
+const MS={on:false,ox:0,oy:0,t0:0};
+function menuScene(){
+  if(MP.active||TEST)return;
+  const ca=CHUNKS_ACTIVE,cs=CHUNK_SINGLE,fs=forcedSeed;
+  try{CHUNKS_ACTIVE=[normCh(MENU_CHUNK)];CHUNK_SINGLE=true;forcedSeed=4242;buildLevel()}
+  finally{CHUNKS_ACTIVE=ca;CHUNK_SINGLE=cs;forcedSeed=fs}
+  // dónde quedó el chunk: se busca por sus tres columnas
+  MS.on=false;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;if(x<3||y<5||x+4>=N||y+2>=N)continue;
+    if(grid[gi(x,y)]===4&&grid[gi(x,y+2)]===4&&grid[gi(x+4,y+2)]===4){MS.ox=x-3;MS.oy=y-5;MS.on=true;break}}
+  notes.forEach(n=>n.g.visible=false);if(doorG)doorG.visible=false;
+  MS.started=false;P.y=0;P.vy=0;P.x=MS.ox+5;P.z=MS.oy+4.6;P.yaw=Math.PI;setCur(0);
+}
+const MV={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3()};
+function menuCam(dt){
+  if(!MS.started&&AV.cur&&!$('menu').hidden){MS.started=true;MS.t0=performance.now()}
+  const t=MS.started?(performance.now()-MS.t0)/1000:0,cx=MS.ox+5,cz=MS.oy+7,wide=innerWidth/innerHeight>1.45&&innerWidth>760;
+  // tramo 1: mirando la alfombra frente a sus pies; tramo 2: sube y retrocede hasta encuadrarlo (como en el video)
+  const k=Math.min(1,Math.max(0,(t-0.7)/1.7)),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  // en pantallas anchas el menú queda a la izquierda: el personaje se ve a ~68 % del ancho
+  const dist=2.15,halfW=Math.tan(camera.fov*Math.PI/360)*camera.aspect*dist,side=wide?0.36*halfW:0;
+  MV.a.set(cx+0.05,0.42,cz-0.95);MV.b.set(cx+side,0.95,cz-dist);camera.position.lerpVectors(MV.a,MV.b,e);
+  MV.c.set(cx,0,cz-0.55);MV.d.set(cx+side,0.7,cz);MV.c.lerp(MV.d,e);
+  const sw=Math.min(1,t/3);camera.position.x+=Math.sin(t*0.53)*0.025*sw;camera.position.y+=Math.sin(t*0.81)*0.012*sw;
+  camera.lookAt(MV.c);
+  if(AV.cur){AV.g.visible=true;AV.g.position.set(cx,0,cz);AV.g.rotation.y=0;animateAvatar(0,dt,0,false)}
+  holder.visible=false;
+}
 function newGame(){
   flReset();P.alive=true;P.escaped=false;
   buildLevel();
@@ -1524,7 +1554,7 @@ function newGame(){
 function start(){
   initAudio();
   if((state==='menu'||state==='over')&&!MP.active&&!TEST){CHUNKS_ACTIVE=chunkList();CHUNK_SINGLE=false}
-  if(state==='menu'||state==='over')newGame();
+  if(state==='menu'||state==='over'){MS.on=false;newGame()}
   if(TEST)notes.forEach(n=>n.g.visible=false);
   $('menu').hidden=true;$('over').hidden=true;$('cfg').hidden=true;$('hud').hidden=false;state='play';cfgFromGame=false;menuWas=false;showMenu('scMain');
   if(!('ontouchstart'in window))lock();
@@ -2074,6 +2104,7 @@ function loop(){
   }else if(state==='pause'&&MP.active){
     // en línea la partida no se detiene: Clark y los demás siguen
     if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
+  }else if(state==='menu'&&MS.on){menuCam(dt);
   }else if(state==='menu'){
     camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
@@ -2083,11 +2114,12 @@ function loop(){
   composer.render();
 }
 applyQuality();
-buildLevel();
-{let best=[0,0,0];for(const [dx,dy] of D4){let k=1;while(grid[gi(START.x+dx*k,START.y+dy*k)]===0)k++;if(k>best[2])best=[dx,dy,k]}P.yaw=Math.atan2(-best[0],-best[1])}
-loadMewtty().then(loadFlashlight).then(loadClark);
+// la escena del menú se arma cuando ya está definido todo el módulo (usa el formato de chunks del creador)
+setTimeout(()=>{try{menuScene()}catch(e){console.warn(e)}
+if(!MS.on){buildLevel();let best=[0,0,0];for(const [dx,dy] of D4){let k=1;while(grid[gi(START.x+dx*k,START.y+dy*k)]===0)k++;if(k>best[2])best=[dx,dy,k]}P.yaw=Math.atan2(-best[0],-best[1])}
 loop();
-if(location.hash==='#autoplay')start();
+if(location.hash==='#autoplay')start();},0);
+loadMewtty().then(loadFlashlight).then(loadClark);
 // errores: a la consola (los "Script error." vienen de scripts externos y no dicen nada útil)
 addEventListener('error',e=>{console.warn('Error:',e.message)});
 // consejos que rotan en el menú principal cada 20 s con fundido
@@ -2379,7 +2411,7 @@ function openEditor(){
   const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;$('testF').hidden=true;
   ced.hidden=false;syncEd();
 }
-function closeEditor(){ced.hidden=true;$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
+function closeEditor(){ced.hidden=true;try{menuScene()}catch(e){}$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
 function startTest(list,single){
   closeLive();ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(normCh);CHUNK_SINGLE=!!single;liveSingle=!!single;liveSeed=(Math.random()*1e9)|0;
   state='menu';forcedSeed=liveSeed;start();forcedSeed=null;$('testE').hidden=false;$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;$('testF').hidden=nF<2;
@@ -2394,7 +2426,7 @@ function startTest(list,single){
    P.x=P.px=best%N;P.z=P.pz=(best/N)|0;P.y=f*FH;P.vy=0;P.gr=true;setCur(f);msg(f?'Piso de arriba':'Piso de abajo',1.5)})}
 
 {const b=document.createElement('button');b.id='testX';b.hidden=true;b.textContent='✕ VOLVER AL CREADOR';document.body.appendChild(b);
- b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.y=0;P.vy=0;fadeEl.style.opacity=0;$('testF').hidden=true;closeLive();$('testE').hidden=true;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.y=0;P.vy=0;fadeEl.style.opacity=0;$('testF').hidden=true;closeLive();$('testE').hidden=true;b.hidden=true;state='menu';try{menuScene()}catch(_){}$('hud').hidden=true;flReset();holder.visible=true;
    if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}openEditor()})}
 </script>
 </body>
