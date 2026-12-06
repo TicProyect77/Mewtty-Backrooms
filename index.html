@@ -133,6 +133,11 @@ details.ccat summary small{font-weight:normal;opacity:.6;letter-spacing:0}
 .cedchk{font-size:13px}#cedTxt{width:100%;height:80px;font-size:11px;background:#000;color:var(--ink)}
 #testF{position:fixed;left:10px;top:112px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(60,30,90,.7);color:#fff;outline:1px solid #c58cff}
 #testF[hidden]{display:none}
+#testE{position:fixed;left:10px;top:160px;z-index:45;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(30,60,40,.75);color:#fff;outline:1px solid #8fe0a0}
+#testE[hidden]{display:none}#testE.on{background:rgba(120,40,30,.85);outline-color:#ff9a8a}
+#ced.live{left:auto;right:0;width:min(50vw,560px);background:rgba(20,17,10,.94);padding:6px;box-shadow:-6px 0 18px rgba(0,0,0,.6)}
+#ced.live .cedwrap{flex-direction:column;gap:8px;align-items:stretch}#ced.live .cedgrid{max-width:100%;width:100%;flex:none}
+#ced.live .cedside{max-width:none;width:100%}#ced.live #cedClose,#ced.live .cedhint,#ced.live #cedUse,#ced.live .cedchk{display:none}
 body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12px;padding:6px}body.mobile .cedbar button{min-height:30px;font-size:12px}
 
 #testX{position:fixed;left:10px;top:64px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(0,0,0,.6);color:var(--ink);outline:1px solid rgba(243,236,200,.5)}
@@ -982,91 +987,86 @@ function sideQ(a,col,x,y,dx,dy,y0,y1,c0,c1){let x0,z0,x1,z1;if(dx){x0=x1=x+dx*0.
 function botQ(a,col,x,y,yy,c){a.push(x-.5,yy,y-.5,x+.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y-.5,x+.5,yy,y+.5,x-.5,yy,y+.5);for(let k=0;k<6;k++)col.push(...c)}
 const PITM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
 const RAILM=new THREE.MeshStandardMaterial({color:0x9a9278,roughness:0.5,metalness:0.25});
-const SLABC=[0.2,0.18,0.12];
+const TS=16,NT=N/TS; // el nivel va en trozos de 16×16 m: lo que queda lejos o fuera de cámara no se dibuja
 function buildFloorMesh(f){
   setF(f);const F=FLD[f],g=new THREE.Group();g.position.y=f*FH;
-  // paredes finas: un InstancedMesh por papel tapiz, con textura en coordenadas del mundo
-  const boxes=[[],[],[]];
+  const tk=(x,y)=>Math.min(NT-1,Math.max(0,Math.floor((y+0.5)/TS)))*NT+Math.min(NT-1,Math.max(0,Math.floor((x+0.5)/TS)));
+  const TL=[];for(let t=0;t<NT*NT;t++)TL.push({boxes:[[],[],[]],fl:[],ce:[],pit:[],pc:[],steps:[],rails:[],lamps:[],hole:false});
   const paperOf=(x,y)=>plain[gi(x,y)]?0:zones[zid[gi(x,y)]]?.paper||0;
   const g4=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&grid[gi(x,y)]===4;
+  const B=(x,y,e)=>TL[tk(x,y)].boxes[paperOf(Math.round(x),Math.round(y))].push(e);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const i=gi(x,y),v=grid[i],B=boxes[paperOf(x,y)];
-    if(v===4){B.push([x,y,0.45,0.45,H,0]);continue}
+    const i=gi(x,y),v=grid[i];
+    if(v===4){B(x,y,[x,y,0.45,0.45,H,0]);continue}
     if(v===6||v===8)continue;
     if(v===0){
       if(lint[i]){const hz=lintH[i];let a=0,b=0;
         if(hz){a=g4(x-1,y)?0.275:0;b=g4(x+1,y)?0.275:0}else{a=g4(x,y-1)?0.275:0;b=g4(x,y+1)?0.275:0}
-        const L=1+a+b,o=(b-a)/2;B.push(hz?[x+o,y,L,WT*2,H-2.15,2.15]:[x,y+o,WT*2,L,H-2.15,2.15])}
+        const L=1+a+b,o=(b-a)/2;B(x,y,hz?[x+o,y,L,WT*2,H-2.15,2.15]:[x,y+o,WT*2,L,H-2.15,2.15])}
       continue}
     const [h,b]=v===2?[1.0,0]:v===5?[1.75,0]:v===3?[H-0.8,0.8]:[H,0],o=F.ori[i];
-    B.push([x,y,WT*2,WT*2,h,b]);
-    if(armTo(x+1,y)||o===1)B.push([x+0.25+WT/2,y,0.5-WT,WT*2,h,b]);
-    if(armTo(x-1,y)||o===1)B.push([x-0.25-WT/2,y,0.5-WT,WT*2,h,b]);
-    if(armTo(x,y+1)||o===2)B.push([x,y+0.25+WT/2,WT*2,0.5-WT,h,b]);
-    if(armTo(x,y-1)||o===2)B.push([x,y-0.25-WT/2,WT*2,0.5-WT,h,b]);
+    B(x,y,[x,y,WT*2,WT*2,h,b]);
+    if(armTo(x+1,y)||o===1)B(x,y,[x+0.25+WT/2,y,0.5-WT,WT*2,h,b]);
+    if(armTo(x-1,y)||o===1)B(x,y,[x-0.25-WT/2,y,0.5-WT,WT*2,h,b]);
+    if(armTo(x,y+1)||o===2)B(x,y,[x,y+0.25+WT/2,WT*2,0.5-WT,h,b]);
+    if(armTo(x,y-1)||o===2)B(x,y,[x,y-0.25-WT/2,WT*2,0.5-WT,h,b]);
   }
   // bloques 2×2 de pared del mismo tipo: se rellenan (dos paredes pegadas se veían como una escalera)
   for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const v=grid[gi(x,y)];if(v!==1&&v!==2&&v!==5)continue;
     if(grid[gi(x+1,y)]!==v||grid[gi(x,y+1)]!==v||grid[gi(x+1,y+1)]!==v)continue;
-    boxes[paperOf(x,y)].push([x+0.5,y+0.5,1,1,v===2?0.997:v===5?1.747:H,0])}
-  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v3=new THREE.Vector3(),sc3=new THREE.Vector3();
-  const box=new THREE.BoxGeometry(1,1,1);
-  boxes.forEach((list,p)=>{
-    if(!list.length)return;
-    const walls=new THREE.InstancedMesh(box,WALLM[p],list.length);walls.castShadow=walls.receiveShadow=true;
-    list.forEach(([x,y,w,d,h,b],k)=>{v3.set(x,b+h/2,y);sc3.set(w,h,d);m.compose(v3,q,sc3);walls.setMatrixAt(k,m)});
-    g.add(walls);
-  });
+    B(x,y,[x+0.5,y+0.5,1,1,v===2?0.997:v===5?1.747:H,0])}
   const up=f===0&&nF>1?FLD[1].grid:null,hole=i=>!!up&&(up[i]===6||up[i]===8);
-  const fl=[],ce=[];
-  for(let i=0;i<N*N;i++){if(grid[i]!==6&&grid[i]!==8)fl.push(i);if(!hole(i))ce.push(i)}
-  const floor=new THREE.Mesh(cellGeo(fl,0,true),FLOORM);floor.receiveShadow=true;g.add(floor);
-  const ceil=new THREE.Mesh(cellGeo(ce,H,false),CEILM);ceil.receiveShadow=true;g.add(ceil);
-  // vacío: pozo hondo que se oscurece al bajar; bordes del forjado alrededor de los huecos del techo
-  const pit=[],pc=[],C0=[0.3,0.25,0.12],C1=[0.11,0.09,0.04],C2=[0.012,0.01,0.004],C3=[0,0,0];
-  for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;
+  for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0,T=TL[tk(x,y)];if(grid[i]!==6&&grid[i]!==8)T.fl.push(i);if(!hole(i))T.ce.push(i);else T.hole=true;if(grid[i]===6||grid[i]===8)T.hole=true}
+  // vacío: pozo hondo que se oscurece al bajar. Bordes del forjado alrededor de los huecos del techo: con papel tapiz
+  const C0=[0.3,0.25,0.12],C1=[0.11,0.09,0.04],C2=[0.012,0.01,0.004],C3=[0,0,0];
+  for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0,T=TL[tk(x,y)];
     if(grid[i]===6&&f===0){for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(grid[n]===6)continue;
-        sideQ(pit,pc,x,y,dx,dy,0,-0.8,C0,C1);sideQ(pit,pc,x,y,dx,dy,-0.8,-7,C1,C2);sideQ(pit,pc,x,y,dx,dy,-7,-40,C2,C3)}
-      botQ(pit,pc,x,y,-40,C3)}
-    if(hole(i))for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(!hole(n))sideQ(pit,pc,x,y,dx,dy,H,FH,SLABC,SLABC)}
+        sideQ(T.pit,T.pc,x,y,dx,dy,0,-0.8,C0,C1);sideQ(T.pit,T.pc,x,y,dx,dy,-0.8,-7,C1,C2);sideQ(T.pit,T.pc,x,y,dx,dy,-7,-40,C2,C3)}
+      botQ(T.pit,T.pc,x,y,-40,C3)}
+    if(hole(i))for(const [dx,dy] of D4){const n=gi(x+dx,y+dy);if(!hole(n))B(x,y,[x+dx*0.52,y+dy*0.52,dx?0.04:1.08,dy?0.04:1.08,FH-H+0.01,H-0.005])}
   }
-  if(pit.length){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pit,3));pg.setAttribute('color',new THREE.Float32BufferAttribute(pc,3));g.add(new THREE.Mesh(pg,PITM))}
-  // escaleras: 16 escalones de 25 cm en 4 m (abajo); barandilla alrededor del hueco (arriba)
-  const steps=[],rails=[];
-  for(const S of STAIRS){const bx=S.x0-S.dx*0.5,bz=S.y0-S.dy*0.5;
-    if(f===0)for(let k=0;k<16;k++){const a=(k+0.5)*0.25,h=(k+1)*FH/16;steps.push([bx+S.dx*a,h/2,bz+S.dy*a,S.dx?0.25:0.98,h,S.dy?0.25:0.98])}
-    else{const px=-S.dy,pz=S.dx,cx=bx+S.dx*2,cz=bz+S.dy*2;
-      for(const sd of [-1,1]){const ex=cx+px*0.47*sd,ez=cz+pz*0.47*sd;rails.push([ex,1.0,ez,S.dx?4:0.06,0.06,S.dy?4:0.06]);
-        for(let k=0;k<=4;k++)rails.push([bx+S.dx*k+px*0.47*sd,0.5,bz+S.dy*k+pz*0.47*sd,0.05,1.0,0.05])}
-      rails.push([bx,1.0,bz,S.dx?0.06:0.98,0.06,S.dy?0.06:0.98]);rails.push([bx,0.5,bz,0.05,1,0.05])}}
-  if(steps.length){const sm=new THREE.InstancedMesh(box,FLOORM,steps.length);sm.receiveShadow=true;sm.castShadow=true;
-    steps.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);sm.setMatrixAt(k,m)});g.add(sm)}
-  if(rails.length){const rm=new THREE.InstancedMesh(box,RAILM,rails.length);
-    rails.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);rm.setMatrixAt(k,m)});g.add(rm)}
-  // fluorescentes
-  const lamps=F.lamps;
-  const pgeo=new THREE.PlaneGeometry(1.0,0.5);pgeo.rotateX(Math.PI/2);
-  const steady=lamps.filter(a=>!a.fl),flk=lamps.filter(a=>a.fl),rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2),one=new THREE.Vector3(1,1,1);
-  for(const [list,mat] of [[steady,PANEL_S],[flk,PANEL_F]]){
-    if(!list.length)continue;
-    const pm=new THREE.InstancedMesh(pgeo,mat,list.length);
-    list.forEach((a,k)=>{v3.set(a.x,H-0.008,a.z);m.compose(v3,a.r?rq:q,one);pm.setMatrixAt(k,m);pm.setColorAt(k,new THREE.Color(a.dead?0:1,0,0))});
-    g.add(pm);
-  }
-  const lit=steady.filter(a=>!a.dead);
-  const sg=new THREE.CylinderGeometry(0.45,1.25,H-0.02,20,1,true);
-  const shafts=new THREE.InstancedMesh(sg,shaftMat,Math.max(1,lit.length));shafts.count=lit.length;
-  lit.forEach((a,k)=>{m.makeTranslation(a.x,H/2-0.01,a.z);shafts.setMatrixAt(k,m)});
-  g.add(shafts);
+  // escaleras: 16 escalones de 25 cm en 4 m, con paredes a los lados (abajo); barandilla alrededor del hueco (arriba)
+  for(const S of STAIRS){const bx=S.x0-S.dx*0.5,bz=S.y0-S.dy*0.5,T=TL[tk(S.x0+S.dx*2,S.y0+S.dy*2)],px=-S.dy,pz=S.dx,cx=bx+S.dx*2,cz=bz+S.dy*2;
+    if(f===0){for(let k=0;k<16;k++){const a=(k+0.5)*0.25,h=(k+1)*FH/16;T.steps.push([bx+S.dx*a,h/2,bz+S.dy*a,S.dx?0.25:0.8,h,S.dy?0.25:0.8])}
+      // paredes laterales de la escalera (hasta el piso de arriba, tapan también el borde del forjado)
+      for(const sd of [-1,1])T.boxes[paperOf(S.x0,S.y0)].push([cx+px*0.45*sd,cz+pz*0.45*sd,S.dx?4:0.1,S.dy?4:0.1,FH,0])}
+    else{for(const sd of [-1,1]){const ex=cx+px*0.4*sd,ez=cz+pz*0.4*sd;T.rails.push([ex,1.0,ez,S.dx?4:0.06,0.06,S.dy?4:0.06]);
+        for(let k=0;k<=4;k++)T.rails.push([bx+S.dx*k+px*0.4*sd,0.5,bz+S.dy*k+pz*0.4*sd,0.05,1.0,0.05])}
+      T.rails.push([bx,1.0,bz,S.dx?0.06:0.86,0.06,S.dy?0.06:0.86]);T.rails.push([bx,0.5,bz,0.05,1,0.05])}}
+  for(const a of F.lamps)TL[tk(a.x,a.z)].lamps.push(a);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v3=new THREE.Vector3(),sc3=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+  const box=new THREE.BoxGeometry(1,1,1),pgeo=new THREE.PlaneGeometry(1.0,0.5);pgeo.rotateX(Math.PI/2);
+  const sg=new THREE.CylinderGeometry(0.45,1.25,H-0.02,20,1,true),rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
+  const inst=(geo,mat,list,shadow)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);if(shadow)im.castShadow=im.receiveShadow=true;
+    list.forEach(([x,y,z,w,h,d],k)=>{v3.set(x,y,z);sc3.set(w,h,d);m.compose(v3,q,sc3);im.setMatrixAt(k,m)});return im};
+  TL.forEach((T,t)=>{const tg=new THREE.Group();tg.userData={tx:(t%NT)*TS,tz:Math.floor(t/NT)*TS,f,hole:T.hole};
+    T.boxes.forEach((list,p)=>{if(list.length)tg.add(inst(box,WALLM[p],list.map(([x,y,w,d,h,b])=>[x,b+h/2,y,w,h,d]),true))});
+    if(T.fl.length){const o=new THREE.Mesh(cellGeo(T.fl,0,true),FLOORM);o.receiveShadow=true;tg.add(o)}
+    if(T.ce.length){const o=new THREE.Mesh(cellGeo(T.ce,H,false),CEILM);o.receiveShadow=true;tg.add(o)}
+    if(T.pit.length){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(T.pit,3));pg.setAttribute('color',new THREE.Float32BufferAttribute(T.pc,3));tg.add(new THREE.Mesh(pg,PITM))}
+    if(T.steps.length)tg.add(inst(box,FLOORM,T.steps,true));
+    if(T.rails.length)tg.add(inst(box,RAILM,T.rails,false));
+    const steady=T.lamps.filter(a=>!a.fl),flk=T.lamps.filter(a=>a.fl);
+    for(const [list,mat] of [[steady,PANEL_S],[flk,PANEL_F]]){if(!list.length)continue;
+      const pm=new THREE.InstancedMesh(pgeo,mat,list.length);
+      list.forEach((a,k)=>{v3.set(a.x,H-0.008,a.z);m.compose(v3,a.r?rq:q,one);pm.setMatrixAt(k,m);pm.setColorAt(k,new THREE.Color(a.dead?0:1,0,0))});tg.add(pm)}
+    const lit=steady.filter(a=>!a.dead);
+    if(lit.length){const sh=new THREE.InstancedMesh(sg,shaftMat,lit.length);lit.forEach((a,k)=>{m.makeTranslation(a.x,H/2-0.01,a.z);sh.setMatrixAt(k,m)});tg.add(sh)}
+    if(tg.children.length){g.add(tg);TILES.push(tg)}
+  });
   return g;
 }
-let levels=[];
+let levels=[],TILES=[];
 function buildWorld(){
   scene.remove(level);level.traverse(o=>{if(o.geometry)o.geometry.dispose()});
-  level=new THREE.Group();scene.add(level);levels=[];
+  level=new THREE.Group();scene.add(level);levels=[];TILES=[];
   for(let f=0;f<nF;f++){const g=buildFloorMesh(f);level.add(g);levels.push(g)}
-  setF(curF<nF?curF:0);
+  setF(curF<nF?curF:0);cullTiles();
 }
+// solo se dibujan los trozos cercanos (la niebla tapa lo demás); del otro piso, solo los que tienen huecos y están cerca
+function cullTiles(){const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,mid=nF>1&&cy>H-0.4&&cy<FH+0.6;
+  for(const t of TILES){const u=t.userData,dx=Math.max(u.tx-0.5-cx,0,cx-(u.tx+TS-0.5)),dz=Math.max(u.tz-0.5-cz,0,cz-(u.tz+TS-0.5)),d=Math.hypot(dx,dz);
+    t.visible=d<26&&(u.f===curF||mid||(u.hole&&d<14)||(cy<0&&u.f===0))}}
 // piso activo (según la altura del jugador): colisiones, luces cercanas y oclusión de ese piso
 function setCur(f){
   curF=f;setF(f);const F=FLD[f];lamps=F.lamps;if(F.occ)occ.set(F.occ);
@@ -1754,7 +1754,13 @@ function voidDeath(){
   if(TEST||P.alive===false){respawn();if(TEST)msg('Caíste al vacío. Vuelves al inicio.',2.5);return}
   if(MP.active){becomeGhost(false);respawn();msg('Caíste al vacío. Ahora eres espectador.',4);return}
   fadeEl.style.opacity=0;endGame(false,'void')}
-const pBlk=(x,z,r,c)=>blocked(x,z,r,c)||stairWall(x,z,P.y,r)||railBlock(P.x,P.z,x,z,r);
+function sideBlock(px,pz,x,z,r){if(nF<2)return false;const S0=FLD[0].stair,pc=gi(Math.round(px),Math.round(pz)),ps=S0[pc];
+  for(const [a,b] of [[0,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.round(x+a),tz=Math.round(z+b);if(tx<0||tz<0||tx>=N||tz>=N)continue;
+    const c=gi(tx,tz),cs=S0[c];
+    if(ps&&!cs){const S=STAIRS[ps-1];if(c!==stairB(S)&&c!==stairA(S))return true}
+    if(!ps&&cs&&curF===0){const S=STAIRS[cs-1];if(pc!==stairB(S))return true}}
+  return false}
+const pBlk=(x,z,r,c)=>blocked(x,z,r,c)||stairWall(x,z,P.y,r)||railBlock(P.x,P.z,x,z,r)||sideBlock(P.x,P.z,x,z,r+0.1);
 function updatePlayer(dt){
   let f=0,s=0,sprintT=false;
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
@@ -2036,6 +2042,7 @@ function loop(){
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
   }
   updateLights(dt);
+  cullTiles();
   composer.render();
 }
 applyQuality();
@@ -2098,7 +2105,16 @@ function normCh(c){c=c||{};const W=Math.max(3,Math.min(MAXC,(c.W|0)||16)),Hh=Mat
   return {name:String(c.name||'Chunk').slice(0,20),W,H:Hh,c:fx(String(c.c||'').replace(/7/g,'0'),/[^.0-6]/g,'0'),l:fx(c.l,/[^0-6]/g,'0'),d:fx(c.d,/[^0-3]/g,'0'),o:fx(c.o,/[^0-2]/g,'0'),
     c2:two?fx(c.c2.replace(/7/g,'0'),/[^.0-6]/g,'.'):'',l2:two?fx(c.l2,/[^0-6]/g,'0'):'',d2:two?fx(c.d2,/[^0-3]/g,'0'):'',o2:two?fx(c.o2,/[^0-2]/g,'0'):'',s,p:+c.p||0,w:+c.w||2,norot:!!c.norot}}
 const CH=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem('chunksV1')||'null')}catch(e){}v=v&&Array.isArray(v.list)?v:{list:[],cur:0,use:false};v.list=v.list.map(normCh);return v})();
-function saveCH(){try{localStorage.setItem('chunksV1',JSON.stringify(CH))}catch(e){}}
+let LIVE=false,liveTO=0,liveSeed=1,liveSingle=true;
+function saveCH(){try{localStorage.setItem('chunksV1',JSON.stringify(CH))}catch(e){}if(LIVE){clearTimeout(liveTO);liveTO=setTimeout(liveRebuild,450)}}
+// edición en vivo: el nivel de prueba se rehace con los cambios y tú sigues donde estabas
+function liveRebuild(){if(!LIVE||!TEST||state!=='play'||!CH.list.length)return;
+  const k={x:P.x,z:P.z,y:P.y};CHUNKS_ACTIVE=(liveSingle?[pubCh(cur())]:CH.list.map(pubCh)).map(normCh);CHUNK_SINGLE=liveSingle;
+  forcedSeed=liveSeed;buildLevel();forcedSeed=null;
+  P.x=P.px=k.x;P.z=P.pz=k.z;P.y=nF>1?k.y:Math.min(k.y,0);P.vy=0;setCur(nF>1&&P.y>FH*0.5?1:0);$('testF').hidden=nF<2}
+function openLive(){if(!TEST||state!=='play')return;if(!ced)buildEditor();LIVE=true;ced.classList.add('live');ced.hidden=false;syncEd();
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}$('testE').textContent='✕ CERRAR EDITOR';$('testE').classList.add('on')}
+function closeLive(){LIVE=false;if(ced){ced.hidden=true;ced.classList.remove('live')}$('testE').textContent='✏ EDITAR EN VIVO';$('testE').classList.remove('on')}
 const DEFAULT_CHUNKS=null; // aquí irán los chunks oficiales cuando el creador los mande
 const pubCh=c=>({name:c.name,W:c.W,H:c.H,c:c.c,l:c.l,d:c.d,o:c.o,c2:c.c2,l2:c.l2,d2:c.d2,o2:c.o2,s:c.s.map(t=>t.slice()),p:c.p,w:c.w,norot:c.norot});
 function chunkList(){if(CH.use&&CH.list.length)return CH.list.map(pubCh);return DEFAULT_CHUNKS?DEFAULT_CHUNKS.map(normCh):null}
@@ -2180,7 +2196,7 @@ function buildEditor(){
     if(k==='!AB'){if(c){autoBorder(c);saveCH();drawEd()}return}
     if(k==='!CP'){if(c){c.c2=c.c;c.l2=c.l;c.d2=c.d;c.o2=c.o;edL=1;saveCH();syncEd()}return}
     tool=k;syncTools();drawEd()});
-  ['pointerdown','touchstart','mousedown','wheel','keydown','keyup'].forEach(ev=>ced.addEventListener(ev,e=>e.stopPropagation(),{passive:ev!=='keydown'&&ev!=='keyup'}));
+  ['pointerdown','touchstart','mousedown','wheel','keydown','keyup'].forEach(ev=>ced.addEventListener(ev,e=>{if(LIVE&&(ev==='keydown'||ev==='keyup')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;e.stopPropagation()},{passive:ev!=='keydown'&&ev!=='keyup'}));
   addEventListener('keydown',e=>{if(ced&&!ced.hidden&&e.code==='KeyR'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();rotTool()}},true);
   const cv=$('cedCv'),box=$('cedScroll');
   const cellAt=e=>{const c=cur(),r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*c.W),y=Math.floor((e.clientY-r.top)/r.height*c.H);return x<0||y<0||x>=c.W||y>=c.H?-1:y*c.W+x};
@@ -2231,7 +2247,7 @@ function paint(i){const c=cur();if(!c||i<0||i===lastCell)return;lastCell=i;if(ed
   drawEd()}
 function drawEd(){const c=cur(),cv=$('cedCv');if(!c)return;const W=c.W,Hh=c.H,up=edL&&c.c2;
   const C=up?c.c2:c.c,Lm=up?c.l2:c.l,Dd=up?c.d2:c.d,Oo=up?c.o2:c.o,sm=stairMap(c);
-  const box=$('cedScroll'),mob=document.body.classList.contains('mobile'),aw=Math.max(150,box.parentElement.clientWidth-4),ah=Math.max(150,innerHeight-(mob?110:150));
+  const box=$('cedScroll'),mob=document.body.classList.contains('mobile'),aw=Math.max(150,box.parentElement.clientWidth-4),ah=LIVE?Math.max(120,innerHeight*0.5):Math.max(150,innerHeight-(mob?110:150));
   const fit=Math.max(4,Math.floor(Math.min(aw/W,ah/Hh))),s0=Math.max(4,Math.floor(fit*zoom)),dpr=Math.min(2,devicePixelRatio||1);
   cv.style.width=W*s0+'px';cv.style.height=Hh*s0+'px';cv.width=W*s0*dpr;cv.height=Hh*s0*dpr;box.style.maxHeight=ah+'px';box.style.maxWidth=aw+'px';
   const g=cv.getContext('2d'),s=s0*dpr;
@@ -2283,16 +2299,19 @@ function syncEd(){if(!CH.list.length){CH.list.push(shapeChunk('L','Chunk 1'));CH
 function openEditor(){
   if(MP.active){msg('Sal de la partida en línea antes de abrir el creador.',3);chatSys('Sal de la partida en línea antes de abrir el creador.');return}
   if(!ced)buildEditor();
+  LIVE=false;ced.classList.remove('live');$('testE').hidden=true;
   if(state==='play'||state==='pause'){state='menu';$('hud').hidden=true;flReset();TEST=false;if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}}
   const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;$('testF').hidden=true;
   ced.hidden=false;syncEd();
 }
 function closeEditor(){ced.hidden=true;$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
 function startTest(list,single){
-  ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(normCh);CHUNK_SINGLE=!!single;
-  state='menu';start();$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;$('testF').hidden=nF<2;
-  msg(nF>1?'Modo prueba: sin Clark. ⇅ OTRO PISO te lleva arriba o abajo; ✕ vuelve al creador.':'Modo prueba: sin Clark. Toca ✕ arriba a la izquierda para volver al creador.',4);
+  closeLive();ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(normCh);CHUNK_SINGLE=!!single;liveSingle=!!single;liveSeed=(Math.random()*1e9)|0;
+  state='menu';forcedSeed=liveSeed;start();forcedSeed=null;$('testE').hidden=false;$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;$('testF').hidden=nF<2;
+  msg('Modo prueba: sin Clark. Con ✏ EDITAR EN VIVO cambias el chunk mientras lo recorres.',4);
 }
+{const b=document.createElement('button');b.id='testE';b.hidden=true;b.textContent='✏ EDITAR EN VIVO';document.body.appendChild(b);
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(LIVE)closeLive();else openLive()})}
 // en el modo prueba: saltar al otro piso (al suelo más cercano)
 {const b=document.createElement('button');b.id='testF';b.hidden=true;b.textContent='⇅ OTRO PISO';document.body.appendChild(b);
  b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(nF<2||state!=='play')return;const f=1-curF,T2=FLD[f].floorTiles;let best=-1,bd=1e9;
@@ -2300,7 +2319,7 @@ function startTest(list,single){
    P.x=P.px=best%N;P.z=P.pz=(best/N)|0;P.y=f*FH;P.vy=0;P.gr=true;setCur(f);msg(f?'Piso de arriba':'Piso de abajo',1.5)})}
 
 {const b=document.createElement('button');b.id='testX';b.hidden=true;b.textContent='✕ VOLVER AL CREADOR';document.body.appendChild(b);
- b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.y=0;P.vy=0;fadeEl.style.opacity=0;$('testF').hidden=true;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;CHUNK_SINGLE=false;P.y=0;P.vy=0;fadeEl.style.opacity=0;$('testF').hidden=true;closeLive();$('testE').hidden=true;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
    if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}openEditor()})}
 </script>
 </body>
