@@ -105,6 +105,8 @@ body.mobile .keys{font-size:13px}
 #redfx{position:fixed;inset:0;pointer-events:none;mix-blend-mode:hard-light;animation:scare .12s steps(2) infinite;opacity:0;transition:opacity .25s}
 @keyframes scare{0%{background:rgba(255,0,0,.45)}50%{background:rgba(0,0,0,.6)}100%{background:rgba(255,255,255,.25)}}
 #status:empty{display:none}
+#tip{margin:0;min-height:2.8em;font-size:15px;color:#cfc59a;transition:opacity .8s ease;max-width:560px}#tip b{color:var(--y);font-weight:400;font-family:VT323,monospace;font-size:19px;letter-spacing:1px}
+body.mobile #tip{font-size:13px;min-height:2.6em}
 #status{font-size:14px;color:#cfc59a;min-height:1.4em;margin:0}
 #joy{position:fixed;width:110px;height:110px;border-radius:50%;border:2px solid rgba(243,236,200,.35);display:none;pointer-events:none}
 #joy i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(232,212,122,.6)}
@@ -129,6 +131,7 @@ body.mobile .keys{font-size:13px}
     <h1>MEWTTY BACKROOMS</h1>
     <div class="credits"><p><b>Mewtty</b> · Animación, texturas y ambientación</p><p><b>Jvyn</b> · Dirección creativa y probador del juego</p></div>
     <p id="status">Cargando a Clark…</p>
+    <p id="tip" aria-live="polite"></p>
     <div id="scMain" class="stack">
       <button id="play">JUGAR</button>
       <button class="ghost" id="restart" hidden>REINICIAR</button>
@@ -1708,7 +1711,13 @@ buildLevel();
 loadMewtty().then(loadFlashlight).then(loadClark);
 loop();
 if(location.hash==='#autoplay')start();
-addEventListener('error',e=>{$('status').textContent='Error: '+e.message});
+// errores: a la consola (los "Script error." vienen de scripts externos y no dicen nada útil)
+addEventListener('error',e=>{console.warn('Error:',e.message)});
+// consejos que rotan en el menú principal cada 20 s con fundido
+{const TIPS=['Agáchate en los huecos bajos: Clark no cabe por ahí.','Para correr, arrastra el joystick lejos del centro (en computador, Shift).','Si Clark se queda quieto mirándote, ese es tu momento para correr.','La linterna ayuda en las zonas oscuras, pero falla cuando Clark está cerca.','Si corres y te agachas a la vez, te deslizas por el suelo.','Silbar atrae a Clark directo hacia ti. Úsalo con cuidado.','Escucha sus pasos: suenan más fuerte cuanto más cerca está.','Encuentra las 6 notas para abrir la puerta de SALIDA con luz verde.','La estamina se acaba: no corras todo el rato.','En línea, Clark persigue al jugador más cercano. Sepárense con cuidado.','Las luces que parpadean de golpe pueden significar que Clark anda cerca.','En ⚙ Configuración puedes cambiar de personaje y la calidad gráfica.'];
+ let ti=Math.floor(Math.random()*TIPS.length);const el=$('tip');
+ const show=()=>{el.innerHTML='<b>CONSEJO:</b> '+TIPS[ti];el.style.opacity=1};show();
+ setInterval(()=>{el.style.opacity=0;setTimeout(()=>{ti=(ti+1)%TIPS.length;show()},850)},20000);}
 window.__dbg={P,E,camera,holder};
 
 { // panel de ajuste
