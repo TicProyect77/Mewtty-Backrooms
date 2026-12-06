@@ -1231,9 +1231,16 @@ function rigR6(root,isBody){
   const put=(o,par,parM)=>{const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);o.parent.remove(o);par.add(o);if(parM)m.premultiply(new THREE.Matrix4().copy(parM).invert());m.decompose(o.position,o.quaternion,o.scale)};
   const limb=(i,py)=>{const pv=new THREE.Group();pv.position.set(i.c.x,py,i.c.z);pv.updateMatrix();P0.add(pv);put(i.o,pv,pv.matrix);return pv};
   const L=legs.map(i=>limb(i,tBot)),A=arms.map(i=>limb(i,tTop-(tTop-tBot)*0.25)),head=[];
+  // accesorios que envuelven un brazo o una pierna (mangas largas, pantalones…) van pegados a esa extremidad
+  const inBox=(i,a)=>{const w=a.b.max.x-a.b.min.x,h=a.b.max.y-a.b.min.y,d=a.b.max.z-a.b.min.z;
+    return i.c.x>a.b.min.x-w*0.15&&i.c.x<a.b.max.x+w*0.15&&i.c.y>a.b.min.y&&i.c.y<a.b.max.y&&i.c.z>a.b.min.z-d*0.2&&i.c.z<a.b.max.z+d*0.2&&(i.b.max.y-i.b.min.y)<h*1.15&&(i.b.max.x-i.b.min.x)<w*1.6}
+  const stuck=new Set();
+  for(const i of info){if(legs.includes(i)||arms.includes(i)||i===torso||isBody(i))continue;
+    let k=arms.findIndex(a=>inBox(i,a));if(k>=0){put(i.o,A[k],A[k].matrix);stuck.add(i);continue}
+    k=legs.findIndex(a=>inBox(i,a));if(k>=0&&L[k]){put(i.o,L[k],L[k].matrix);stuck.add(i)}}
   if(L.length===1){const c=L[0].clone();c.position.x=2*cx-L[0].position.x;c.scale.x=-1;P0.add(c);L.push(c)}
   const rest=[];
-  for(const i of info)if(!legs.includes(i)&&!arms.includes(i)){put(i.o,P0);if(i.c.y>tTop-(tTop-tBot)*0.05)head.push(i.o);else rest.push(i.o)}
+  for(const i of info)if(!legs.includes(i)&&!arms.includes(i)&&!stuck.has(i)){put(i.o,P0);if(i.c.y>tTop-(tTop-tBot)*0.05)head.push(i.o);else rest.push(i.o)}
   A.forEach(a=>{a.rotation.order='YXZ';a.userData.base=a.position.clone()});
   const armLen=arms.length?(tTop-(tTop-tBot)*0.25)-Math.min(...arms.map(i=>i.b.min.y)):(tTop-tBot);
   L.sort((p,q)=>p.position.x-q.position.x);A.sort((p,q)=>p.position.x-q.position.x);
