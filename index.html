@@ -160,7 +160,10 @@ details.ccat summary small{font-weight:normal;opacity:.6;letter-spacing:0}
 #cedFl.up{background:rgba(160,110,230,.95);color:#fff}
 #cedCompact{font-size:13px!important}
 #ced.live.compact{width:min(55vw,620px)}
-.cx2{display:none}#ced.compact .cx2{display:inline-flex}#ced.compact #cedClose,#ced.compact #cedPanLbl{display:none}#ced .cedbar [hidden]{display:none!important}
+.cx2{display:none}#ced.compact .cx2{display:inline-flex}#ced.compact #cedClose{display:none}
+.cedbar button.pan{background:rgba(70,130,190,.3);outline-color:#7fc0ff}.cedbar button.pan.on{background:#7fc0ff;color:#06121e;font-weight:bold}
+.cedbar button.hist{background:rgba(120,190,120,.22);outline-color:#9fe0a0}.cedbar button.hist:disabled{opacity:.35}
+#ced.panmode #cedScroll{outline:3px solid #7fc0ff;outline-offset:-3px}#ced.panmode #cedScroll canvas{cursor:grab}#ced .cedbar [hidden]{display:none!important}
 body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12px;padding:6px}body.mobile .cedbar button{min-height:30px;font-size:12px}
 
 #testX{position:fixed;left:10px;top:64px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(0,0,0,.6);color:var(--ink);outline:1px solid rgba(243,236,200,.5)}
@@ -2200,8 +2203,8 @@ function buildEditor(){
   let strip='';TOOLCATS.forEach(([t,sub,list])=>{strip+='<span class="sg">'+t+'</span>'+list.map(([id,n,col])=>'<button class="ctool'+(id[0]==='!'?' act':'')+'" data-k="'+id+'" title="'+n+'"><i style="background:'+col+'"></i>'+n.replace(/\s*\(.*\)/,'')+'</button>').join('')});
   ced.innerHTML=`<div class="cedwrap"><div class="cedgrid">
    <div class="cedbar"><button class="cx" id="cedX" aria-label="Cerrar">✕</button><button class="cx" id="cedMenu" aria-label="Ajustes del chunk">☰</button><button class="cx" id="cedFl">⬇ ABAJO</button>
-    <button id="cedZo" aria-label="Alejar">−</button><button id="cedZi" aria-label="Acercar">+</button><button id="cedPan" aria-label="Mover">✋<span id="cedPanLbl"> MOVER</span></button>
-    <button id="cedRot" class="rot">↻<span id="cedRotLbl"> GIRAR</span> <b id="cedRotL"></b></button><button id="cedUndo" aria-label="Deshacer">↶</button>
+    <button id="cedPan" class="pan" aria-label="Mover sin pintar">✋ MOVER</button><button id="cedUndo" class="hist" aria-label="Deshacer">↶ DESHACER</button><button id="cedRedo" class="hist" aria-label="Rehacer">↷ REHACER</button>
+    <button id="cedZo" aria-label="Alejar">−</button><button id="cedZi" aria-label="Acercar">+</button><button id="cedRot" class="rot">↻<span id="cedRotLbl"> GIRAR</span> <b id="cedRotL"></b></button>
     <button class="cx" id="cedPlay">▶ PROBAR</button><button id="cedCompact">▣ COMPACTO</button><span id="cedInfo" style="font-size:12px;opacity:.75"></span></div>
    <div id="cedFloorTag"></div>
    <div id="cedScroll"><canvas id="cedCv"></canvas></div>
@@ -2242,26 +2245,27 @@ function buildEditor(){
     const i=cellAt(e),c=cur();gestUndo=false;
     if(tool==='7'){if(c&&i>=0){pushUndo();gestUndo=true;if(!placeStair(c,i))msg('La escalera no cabe ahí (mide 4 m). Gírala o muévela.',2.5);saveCH();drawEd()}return}
     if(c&&i>=0){pushUndo();gestUndo=true}
-    painting=true;lastCell=-1;paint(i)});
+    painting={x:e.clientX,y:e.clientY};lastCell=-1;paint(i)});
   cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&PT.size>=2){const t=two(),r=box.getBoundingClientRect();zoom=Math.max(1,Math.min(ZMAX,pinch.z0*t.d/pinch.d0));drawEd();
       box.scrollLeft=pinch.u*cv.clientWidth-(t.mx-r.left);box.scrollTop=pinch.v*cv.clientHeight-(t.my-r.top);return}
     if(panning){box.scrollLeft=panning.sl-(e.clientX-panning.x);box.scrollTop=panning.st-(e.clientY-panning.y);return}
-    if(painting)paint(cellAt(e));else{const i=cellAt(e);if(i!==hov){hov=i;drawEd()}}});
+    if(painting){const c=cur(),r=cv.getBoundingClientRect(),st=Math.max(2,r.width/c.W/2),lp=painting.x!==undefined?painting:{x:e.clientX,y:e.clientY},n=Math.ceil(Math.hypot(e.clientX-lp.x,e.clientY-lp.y)/st);
+      for(let k=1;k<=n;k++)paint(cellAt({clientX:lp.x+(e.clientX-lp.x)*k/n,clientY:lp.y+(e.clientY-lp.y)*k/n}));paint(cellAt(e));painting={x:e.clientX,y:e.clientY}}else{const i=cellAt(e);if(i!==hov){hov=i;drawEd()}}});
   cv.addEventListener('pointerleave',()=>{if(!painting&&hov>=0){hov=-1;drawEd()}});
   const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;panning=null;if(painting){painting=false;saveCH()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,u=(box.scrollLeft+mx)/cv.clientWidth,v=(box.scrollTop+my)/cv.clientHeight;
     zoom=Math.max(1,Math.min(ZMAX,zoom*(e.deltaY<0?1.2:1/1.2)));drawEd();box.scrollLeft=u*cv.clientWidth-mx;box.scrollTop=v*cv.clientHeight-my},{passive:false});
-  $('cedUndo').onclick=()=>undo();
+  $('cedUndo').onclick=()=>undo();$('cedRedo').onclick=()=>redo();histBtns();
   $('cedCompact').onclick=()=>setCompact(!ced.classList.contains('compact'));
   $('cedMenu').onclick=()=>$('cedSide').classList.toggle('open');$('cedSideX').onclick=()=>$('cedSide').classList.remove('open');
   $('cedFl').onclick=()=>{if(edL){edL=0}else{const c=cur();if(c){ensureUp(c);saveCH()}edL=1}syncEd()};
   $('cedX').onclick=()=>{if(LIVE)closeLive();else closeEditor()};
   $('cedPlay').onclick=()=>{const c=cur();if(c)startTest([pubCh(c)],true)};
-  addEventListener('keydown',e=>{if(ced&&!ced.hidden&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}},true);
+  addEventListener('keydown',e=>{if(ced&&!ced.hidden&&(e.ctrlKey||e.metaKey)&&(e.code==='KeyZ'||e.code==='KeyY')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo()}},true);
   setCompact(localStorage.getItem('cedCompact')!==null?localStorage.getItem('cedCompact')==='1':document.body.classList.contains('mobile'),true);
   $('cedZi').onclick=()=>{zoom=Math.min(ZMAX,zoom*1.5);drawEd()};$('cedZo').onclick=()=>{zoom=Math.max(1,zoom/1.5);drawEd()};
-  $('cedPan').onclick=()=>{tool=tool==='M'?'1':'M';syncTools()};
+  let prevTool='1';$('cedPan').onclick=()=>{if(tool==='M')tool=prevTool;else{prevTool=tool;tool='M'}syncTools();drawEd()};
   $('cedRot').onclick=rotTool;
   $('cedRotC').onclick=()=>{const c=cur();if(c){pushUndo();rotateChunk(c);saveCH();syncEd()}};
   $('cedF0').onclick=()=>{edL=0;syncEd()};$('cedF1').onclick=()=>{const c=cur();if(c){ensureUp(c);saveCH()}edL=1;syncEd()};
@@ -2290,9 +2294,15 @@ function buildEditor(){
     catch(e){$('cedPaste').textContent='NO VÁLIDO';setTimeout(()=>$('cedPaste').textContent='PEGAR',1500)}};
   addEventListener('resize',()=>{if(!ced.hidden)drawEd()});
 }
-const ZMAX=6,UNDO=[];
-function pushUndo(){const c=cur();if(!c)return;UNDO.push({i:CH.cur,d:JSON.stringify(pubCh(c))});if(UNDO.length>40)UNDO.shift()}
-function undo(quiet){const u=UNDO.pop();if(!u){if(!quiet)msg('No hay nada que deshacer.',1.5);return}if(u.i<CH.list.length){CH.list[u.i]=normCh(JSON.parse(u.d));CH.cur=u.i;saveCH();syncEd()}}
+const ZMAX=6,UNDO=[],REDO=[];
+const snap=()=>({i:CH.cur,d:JSON.stringify(pubCh(cur()))});
+function histBtns(){const a=$('cedUndo'),b=$('cedRedo');if(a)a.disabled=!UNDO.length;if(b)b.disabled=!REDO.length}
+function pushUndo(){const c=cur();if(!c)return;UNDO.push(snap());if(UNDO.length>60)UNDO.shift();REDO.length=0;histBtns()}
+function restore(u){if(u.i<CH.list.length){CH.list[u.i]=normCh(JSON.parse(u.d));CH.cur=u.i;saveCH();syncEd()}}
+function undo(quiet){const u=UNDO.pop();if(!u){if(!quiet)msg('No hay nada que deshacer.',1.5);histBtns();return}
+  if(quiet){restore(u);histBtns();return} // gesto de dos dedos: no se guarda para rehacer
+  CH.cur=u.i;if(cur())REDO.push(snap());restore(u);histBtns()}
+function redo(){const u=REDO.pop();if(!u){msg('No hay nada que rehacer.',1.5);histBtns();return}CH.cur=u.i;if(cur())UNDO.push(snap());restore(u);histBtns()}
 function setCompact(on,init){if(!ced)return;ced.classList.toggle('compact',on);$('cedCompact').textContent=on?'▤ NORMAL':'▣ COMPACTO';$('cedSide').classList.remove('open');
   if(!init)try{localStorage.setItem('cedCompact',on?'1':'0')}catch(e){}if(!ced.hidden)drawEd()}
 function paint(i){const c=cur();if(!c||i<0||i===lastCell)return;lastCell=i;if(edL)ensureUp(c);const [kc,kl,kd,ko]=LK(),v=c[kc][i];
@@ -2348,7 +2358,7 @@ function drawEd(){const c=cur(),cv=$('cedCv');if(!c)return;const W=c.W,Hh=c.H,up
   $('cedInfo').textContent=' '+W+' × '+Hh+' m';
   const tag=$('cedFloorTag');tag.textContent=edL?'EDITANDO: PISO DE ARRIBA'+(c.c2?'':' (igual que el de abajo)'):'EDITANDO: PISO DE ABAJO';tag.className=edL?'up':'';const fb=$('cedFl');fb.textContent=edL?'⬆ ARRIBA':'⬇ ABAJO';fb.classList.toggle('up',!!edL);$('cedPlay').hidden=LIVE;
 }
-function syncTools(){document.querySelectorAll('#ced .ctool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool));$('cedPan').classList.toggle('on',tool==='M');$('cedRotL').textContent=rotLabel()}
+function syncTools(){document.querySelectorAll('#ced .ctool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool));$('cedPan').classList.toggle('on',tool==='M');$('cedPan').textContent=tool==='M'?'✋ SOLO MIRAR':'✋ MOVER';ced.classList.toggle('panmode',tool==='M');$('cedRotL').textContent=rotLabel()}
 function syncSel(){const sel=$('cedSel');sel.innerHTML='';CH.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(c.name||'Chunk')+' ('+c.W+'×'+c.H+')';sel.appendChild(o)});sel.value=CH.cur}
 function syncEd(){if(!CH.list.length){CH.list.push(shapeChunk('L','Chunk 1'));CH.cur=0;saveCH()}CH.cur=Math.min(CH.cur,CH.list.length-1);const c=cur();
   syncSel();$('cedName').value=c.name||'';$('cedPaper').value=c.p||0;$('cedW').value=String(c.w||2);$('cedNoRot').checked=!!c.norot;$('cedUse').checked=!!CH.use;
