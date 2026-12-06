@@ -99,6 +99,21 @@ body.mobile .keys{font-size:13px}
 #adj label{display:block;margin:6px 0 0}#adj label b{float:right;font-weight:normal;opacity:.85}
 #adj input[type=range]{width:100%;height:28px;margin:2px 0;accent-color:#e9d77a}
 #adj .row{display:flex;gap:6px;margin-top:10px}#adj .row button{flex:1;min-height:38px;background:rgba(0,0,0,.5);color:var(--ink);outline:1px solid rgba(243,236,200,.4);font-size:14px}
+#ced{position:fixed;inset:0;z-index:40;background:#14110a;color:var(--ink);overflow:auto;padding:10px;font-size:14px}
+#ced[hidden]{display:none}
+.cedwrap{display:flex;gap:14px;align-items:flex-start;justify-content:center;min-height:100%}
+.cedgrid{flex:0 1 auto;width:min(62vw,calc(100vh - 40px))}.cedgrid canvas{display:block;touch-action:none;border:1px solid rgba(243,236,200,.3)}
+.cedhint{margin:6px 0 0;font-size:12px;opacity:.7}
+.cedside{flex:1 1 300px;max-width:430px;display:grid;gap:8px;align-content:start}
+.cedside select,.cedside input[type=text],#cedName{font:inherit;font-size:14px;background:#221d0c;color:var(--ink);border:1px solid rgba(243,236,200,.4);min-height:36px;padding:2px 6px}
+#cedName{flex:1}.cedside .row{gap:6px}.cedside label{display:inline-flex;gap:6px;align-items:center}
+.cedtools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ctool{font:14px/1.1 "Courier Prime",monospace;min-height:34px;padding:4px 6px;background:rgba(0,0,0,.45);color:var(--ink);outline:1px solid rgba(243,236,200,.3);display:flex;align-items:center;gap:6px;text-align:left}
+.ctool i{width:16px;height:16px;flex:none;border:1px solid rgba(0,0,0,.5)}.ctool.on{outline:2px solid var(--y);background:rgba(232,212,122,.18)}
+.cedchk{font-size:13px}#cedTxt{width:100%;height:80px;font-size:11px;background:#000;color:var(--ink)}
+#testX{position:fixed;left:10px;top:64px;z-index:35;min-height:40px;font-size:20px;padding:4px 12px;background:rgba(0,0,0,.6);color:var(--ink);outline:1px solid rgba(243,236,200,.5)}
+#testX[hidden]{display:none}
+body.mobile .ctool{font-size:12px;min-height:30px}body.mobile #ced{font-size:12px;padding:6px}
 #adj textarea{width:100%;height:70px;margin-top:8px;font-size:12px;background:#000;color:var(--ink)}
 #scare{position:fixed;inset:0;pointer-events:none;mix-blend-mode:hard-light;animation:scare .09s steps(2) infinite}
 #scare[hidden]{display:none}
@@ -373,9 +388,12 @@ function genMap(){
   if(rng()<0.7)longHall();
   for(let k=ri(2,4);k>0;k--)closet();
   for(let y=1;y<=3;y++)for(let x=1;x<=3;x++){grid[gi(x,y)]=0;lint[gi(x,y)]=0}
+  postMap(true);
+}
+function postMap(clean){
   const full=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return true;const v=grid[gi(x,y)];return v===1||v===3};
   for(let it=0;it<4;it++)for(let i=0;i<N*N;i++)if(grid[i]===3){const x=i%N,y=(i/N)|0;if(!((full(x-1,y)&&full(x+1,y))||(full(x,y-1)&&full(x,y+1))))grid[i]=0}
-  cleanWalls();
+  if(clean)cleanWalls();
   const z0=zones[zid[gi(2,2)]];z0.light='ok';
   // todo el suelo debe poder recorrerse: abre, de una en una, celdas de pared que separan zonas
   for(let it=0;it<300;it++){
@@ -391,7 +409,7 @@ function genMap(){
     const c=cand[Math.floor(rng()*cand.length)];if(grid[c]===1)lint[c]=1;grid[c]=0;
   }
   for(let it=0;it<4;it++)for(let i=0;i<N*N;i++)if(grid[i]===3){const x=i%N,y=(i/N)|0;if(!((full(x-1,y)&&full(x+1,y))||(full(x,y-1)&&full(x,y+1))))grid[i]=0}
-  cleanWalls();
+  if(clean)cleanWalls();
   const d=bfs(2,2,true).dist;for(let i=0;i<N*N;i++)if(grid[i]===0&&d[i]<0)grid[i]=1;
   // un dintel sin pared al lado queda raro: solo se queda si toca pared
   // dintel: solo entre dos paredes completas (o dinteles) alineadas; si no, quedaría flotando
@@ -399,6 +417,36 @@ function genMap(){
   for(let i=0;i<N*N;i++)if(lint[i]&&grid[i]!==0)lint[i]=0;
   for(let ch=1,it=0;ch&&it<20;it++){ch=0;for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0;if(!((sup(x-1,y)&&sup(x+1,y))||(sup(x,y-1)&&sup(x,y+1)))){lint[i]=0;ch=1}}}
   lintH.fill(0);for(let i=0;i<N*N;i++)if(lint[i]){const x=i%N,y=(i/N)|0;lintH[i]=sup(x-1,y)&&sup(x+1,y)?1:0}
+}
+/* ---------- Mapa hecho con chunks del jugador ----------
+   Cada chunk es un trozo de 16×16 celdas dibujado en el creador. El mapa (64×64) se arma con 4×4 chunks
+   elegidos al azar (según su peso), girados y espejados; luego se abren pasos entre chunks si hace falta. */
+const CS=16,lampK=new Uint8Array(N*N);let CHUNKS_ACTIVE=null;
+function genChunkMap(list){
+  grid.fill(0);lint.fill(0);zones=[];zid.fill(-1);hallLamp.fill(0);plain.fill(0);lampK.fill(0);
+  const M=N/CS,tot=list.reduce((a,c)=>a+Math.max(1,c.w||1),0);
+  const pickC=()=>{let r=rng()*tot;for(const c of list){r-=Math.max(1,c.w||1);if(r<=0)return c}return list[0]};
+  for(let cy=0;cy<M;cy++)for(let cx=0;cx<M;cx++){
+    const ch=pickC(),rot=ch.norot?0:ri(0,3),mir=!ch.norot&&rng()<0.5;
+    const k=zones.push({x0:cx*CS,y0:cy*CS,x1:cx*CS+CS-1,y1:cy*CS+CS-1,style:'chunk',paper:ch.p||0,light:'ok'})-1;
+    for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){
+      let sx=mir?CS-1-x:x,sy=y;for(let r=0;r<rot;r++){const t=sx;sx=CS-1-sy;sy=t}
+      const si=sy*CS+sx,g=gi(cx*CS+x,cy*CS+y);
+      grid[g]=+(ch.c||'')[si]||0;lampK[g]=+(ch.l||'')[si]||0;zid[g]=k;if((ch.d||'')[si]==='1')lint[g]=1;
+    }
+  }
+  for(let i=0;i<N;i++)for(const g of [gi(i,0),gi(i,N-1),gi(0,i),gi(N-1,i)]){grid[g]=1;lampK[g]=0;lint[g]=0}
+  // pasos entre chunks vecinos: si el borde compartido no tiene paso, abre una puerta de 2 celdas en el medio
+  const open=v=>v===0||v===3;
+  for(let cy=0;cy<M;cy++)for(let cx=0;cx<M;cx++)for(const [dx,dy] of [[1,0],[0,1]]){
+    if(cx+dx>=M||cy+dy>=M)continue;let ok=false;
+    for(let t=1;t<CS-1;t++){const a=dx?gi(cx*CS+CS-1,cy*CS+t):gi(cx*CS+t,cy*CS+CS-1),b=dx?a+1:a+N;if(open(grid[a])&&open(grid[b])){ok=true;break}}
+    if(ok)continue;
+    for(const t of [7,8])for(let dd=-3;dd<=4;dd++){const g=dx?gi(cx*CS+CS-1+dd,cy*CS+t):gi(cx*CS+t,cy*CS+CS-1+dd);if(grid[g]!==0&&grid[g]!==3){grid[g]=0;lint[g]=0}}
+  }
+  for(let y=1;y<=3;y++)for(let x=1;x<=3;x++){const g=gi(x,y);if(grid[g]!==0){grid[g]=0;lint[g]=0}}
+  const z0=zones[zid[gi(2,2)]];if(z0)z0.light='ok';
+  postMap(false);
 }
 function bfs(sx,sy,crawl){
   const dist=new Int32Array(N*N).fill(-1),prev=new Int32Array(N*N).fill(-1);
@@ -730,7 +778,7 @@ let lamps=[];
 function buildLevel(){
   scene.remove(level);level.traverse(o=>{if(o.geometry)o.geometry.dispose()});
   level=new THREE.Group();scene.add(level);notes.length=0;
-  seed=forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0;genMap();
+  seed=forcedSeed!=null?forcedSeed:(Math.random()*1e9)|0;if(CHUNKS_ACTIVE&&CHUNKS_ACTIVE.length)genChunkMap(CHUNKS_ACTIVE);else{lampK.fill(0);genMap()}
   floorTiles=[];
   for(let i=0;i<N*N;i++)if(grid[i]===0)floorTiles.push(i);
   // paredes finas: un InstancedMesh por papel tapiz, con textura en coordenadas del mundo
@@ -765,7 +813,10 @@ function buildLevel(){
   const ceil=new THREE.Mesh(cg,CEILM);ceil.receiveShadow=true;ceil.position.set(c0,H,c0);level.add(ceil);
   // fluorescentes en retícula de 3 m (como un techo de oficina real); zonas apagadas, a medias y parpadeos
   lamps=[];
-  for(const i of floorTiles){const x=i%N,y=(i/N)|0;if(!(x%3===1&&y%3===1||hallLamp[i])||lint[i])continue;
+  const byK=!!(CHUNKS_ACTIVE&&CHUNKS_ACTIVE.length);
+  for(const i of floorTiles){const x=i%N,y=(i/N)|0;
+    if(byK){const k=lampK[i];if(!k)continue;lamps.push({x,z:y+0.25,dead:k===3,fl:k===2});continue}
+    if(!(x%3===1&&y%3===1||hallLamp[i])||lint[i])continue;
     const z=zones[zid[i]],r=rng();
     const dead=z.light==='dark'?r<0.93:z.light==='dim'?r<0.6:r<0.16;
     lamps.push({x,z:y+0.25,dead,fl:!dead&&rng()<(z.light==='dim'?0.35:0.12)});}
@@ -1219,7 +1270,9 @@ function newGame(){
 }
 function start(){
   initAudio();
+  if((state==='menu'||state==='over')&&!MP.active&&!TEST)CHUNKS_ACTIVE=chunkList();
   if(state==='menu'||state==='over')newGame();
+  if(TEST)notes.forEach(n=>n.g.visible=false);
   $('menu').hidden=true;$('over').hidden=true;$('cfg').hidden=true;$('hud').hidden=false;state='play';cfgFromGame=false;menuWas=false;showMenu('scMain');
   if(!('ontouchstart'in window))lock();
   if(elapsed<1)msg('Encuentra las 6 notas. Escucha sus pasos.',5);
@@ -1293,7 +1346,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
     else{await F.remove(F.ref(F.db,'game/'+r.id+'/p/'+NET.user.id)).catch(()=>{});await F.remove(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id)).catch(()=>{})}},
   async startGame(){const F=NET.F,r=NET.room;if(!r||r.host!==NET.user.id)return;
     await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});
-    await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true})},
+    const cl=chunkList();await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true,chunks:cl?JSON.stringify(cl):null})},
   async setName(n){const F=NET.F;n=n.replace(/[<>]/g,'').trim().slice(0,20);if(!n)throw new Error('Escribe un nombre.');
     await F.update(F.ref(F.db,'users/'+NET.user.id),{display:n});NET.user.name=n;
     const r=NET.room;if(r){await F.set(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id+'/name'),n).catch(()=>{});if(r.host===NET.user.id)await F.set(F.ref(F.db,'rooms/'+r.id+'/hostName'),n).catch(()=>{})}},
@@ -1328,6 +1381,7 @@ function startOnline(r){
   if(MP.active&&MP.round===r.round)return;
   netStop();
   Object.assign(MP,{active:true,ended:false,host:r.host===NET.user.id,round:r.round,rid:r.id,sendT:0,clark:null,evSeen:new Set()});
+  try{CHUNKS_ACTIVE=r.chunks?JSON.parse(r.chunks):null}catch(e){CHUNKS_ACTIVE=null}
   forcedSeed=r.seed;state='menu';start();forcedSeed=null;
   const F=NET.F,base='game/'+r.id;
   MP.unsub.push(F.onValue(F.ref(F.db,base+'/p'),sn=>{const v=sn.val()||{};const seen=new Set();
@@ -1438,6 +1492,7 @@ const CMDS={
   mewtty:{d:'abre el ajuste de brazo y linterna',f:()=>{if(!AV.cur){chatSys('Espera a que cargue el personaje.');return}
     if(state==='play'||cfgFromGame){closeCfg();closeChat();setTimeout(()=>window.__adjOpen&&window.__adjOpen(true),50);return}
     pendingAdj=true;chatSys('Se abrirá al entrar a la partida.')}},
+  chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   ayuda:{d:'muestra los comandos',f:()=>chatSys('Comandos: '+Object.keys(CMDS).map(k=>'/'+k[0].toUpperCase()+k.slice(1)+' ('+CMDS[k].d+')').join(' · '))}
 };
 let pendingAdj=false;
@@ -1708,7 +1763,7 @@ function loop(){
     $('rec').style.visibility=(elapsed%1.2)<0.7?'visible':'hidden';
     if(whT>0){whT-=dt;if(whT<=0)$('bWh').classList.remove('cd')}
     if(E.state==='caught')updateCaught(dt);
-    else{updatePlayer(dt);updateEntity(dt);if(state==='play')updateWorld(dt)}
+    else{updatePlayer(dt);if(TEST){holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0}else{holder.visible=true;updateEntity(dt)}if(state==='play'&&!TEST)updateWorld(dt)}
     netTick(dt);
     adapt(dt);
   }else if(state==='pause'&&MP.active){
@@ -1741,7 +1796,7 @@ window.__dbg={P,E,camera,holder};
   let html='<div class="mhd" id="aHd"><span>MOD MENÚ · MEWTTY</span><button id="aMin" aria-label="Minimizar">–</button><button id="aX" aria-label="Cerrar">✕</button></div><div class="mbody"><div style="opacity:.7;font-size:12px">Arrastra la barra amarilla para moverlo. Se ve en vivo y se guarda en este navegador.</div>';
   for(const r of ADJ_UI){if(r.length===1){html+='<h4>'+r[0]+'</h4>';continue}
     const [k,l,mi,ma,st,u]=r;html+='<label>'+l+' <b id="av_'+k+'"></b></label><input type="range" id="ai_'+k+'" min="'+mi+'" max="'+ma+'" step="'+st+'">'}
-  html+='<div class="row"><button id="aReset">RESTABLECER</button><button id="aCopy">COPIAR VALORES</button></div><textarea id="aTxt" hidden readonly></textarea></div>';
+  html+='<div class="row"><button id="aChunks">🧱 CREADOR DE CHUNKS</button></div><div class="row"><button id="aReset">RESTABLECER</button><button id="aCopy">COPIAR VALORES</button></div><textarea id="aTxt" hidden readonly></textarea></div>';
   box.innerHTML=html;
   const save=()=>{try{localStorage.setItem('flAdj',JSON.stringify(ADJ))}catch(e){}};
   const sync=()=>{for(const r of ADJ_UI){if(r.length===1)continue;const k=r[0];$('ai_'+k).value=ADJ[k];$('av_'+k).textContent=(+ADJ[k]).toFixed(r[4]<1?1:0)+' '+r[5]}};
@@ -1764,8 +1819,108 @@ window.__dbg={P,E,camera,holder};
    const end=()=>{if(!drag)return;drag=null;try{localStorage.setItem('flAdjPos',JSON.stringify([parseFloat(box.style.left)||10,parseFloat(box.style.top)||70]))}catch(e){}};
    hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);}
   tap('bAdj',()=>openCfg());
+  $('aChunks').onclick=()=>{box.hidden=true;openEditor()};
   window.__adjOpen=open;
 }
+
+/* ---------- Creador de chunks ----------
+   Modo aparte (sin Clark). Cada chunk: c = tipos de celda (16×16), l = lámparas, d = dinteles, p = papel, w = peso. */
+let TEST=false;
+const CH=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem('chunksV1')||'null')}catch(e){}return v&&Array.isArray(v.list)?v:{list:[],cur:0,use:false}})();
+function saveCH(){try{localStorage.setItem('chunksV1',JSON.stringify(CH))}catch(e){}}
+const DEFAULT_CHUNKS=null; // aquí irán los chunks oficiales cuando el creador los mande
+function chunkList(){if(CH.use&&CH.list.length)return CH.list.map(c=>({c:c.c,l:c.l,d:c.d,p:c.p,w:c.w,norot:c.norot}));return DEFAULT_CHUNKS}
+function newChunk(name){let c='',l='';for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const edge=x===0||y===0||x===CS-1||y===CS-1,door=(x===0||x===CS-1)&&(y===7||y===8)||(y===0||y===CS-1)&&(x===7||x===8);c+=edge&&!door?'1':'0';l+=!edge&&x%3===1&&y%3===1?'1':'0'}
+  return {name,c,l,d:'0'.repeat(CS*CS),p:0,w:2,norot:false}}
+const TOOLS=[['0','Suelo','#4a4226'],['1','Pared','#e8d47a'],['5','Pared media','#c9b35a'],['2','Pared baja','#a38f42'],['3','Hueco (gatear)','#7a4f22'],['4','Columna','#fff6c4'],
+  ['L1','Lámpara','#ffffff'],['L2','Lámpara que parpadea','#ffb347'],['L3','Lámpara fundida','#777'],['L0','Quitar lámpara','#333'],['D','Dintel (puerta)','#8fd3ff']];
+let ced=null,tool='1',painting=false,lastCell=-1;
+function buildEditor(){
+  ced=document.createElement('div');ced.id='ced';ced.hidden=true;document.body.appendChild(ced);
+  ced.innerHTML=`<div class="cedwrap"><div class="cedgrid"><canvas id="cedCv"></canvas><p class="cedhint">Toca o arrastra para pintar. Cada cuadrito = 1 m. Las celdas grises del borde se unen con los chunks vecinos.</p></div>
+  <div class="cedside">
+   <div class="row"><b class="lbl" style="margin:0">CREADOR DE CHUNKS</b><button class="ghost small" id="cedClose">CERRAR</button></div>
+   <div class="row"><select id="cedSel"></select><button class="small" id="cedNew">NUEVO</button><button class="ghost small" id="cedDup">DUPLICAR</button><button class="ghost small" id="cedDel">BORRAR</button></div>
+   <div class="row"><input id="cedName" maxlength="20" placeholder="Nombre del chunk"><label>Papel <select id="cedPaper"><option value="0">Clásico</option><option value="1">Rayas</option><option value="2">Manchado</option></select></label></div>
+   <div class="row"><label>Frecuencia <select id="cedW"><option value="1">Rara</option><option value="2">Normal</option><option value="4">Común</option><option value="8">Muy común</option></select></label><label><input type="checkbox" id="cedNoRot"> No girar</label></div>
+   <div class="cedtools" id="cedTools"></div>
+   <div class="row"><button class="small" id="cedTest1">PROBAR ESTE CHUNK</button><button class="small" id="cedTestAll">PROBAR MAPA</button></div>
+   <label class="cedchk"><input type="checkbox" id="cedUse"> Usar mis chunks al jugar (en línea los recibe toda la sala)</label>
+   <div class="row"><button class="ghost small" id="cedCopy">COPIAR TODOS</button><button class="ghost small" id="cedPaste">PEGAR</button></div>
+   <textarea id="cedTxt" hidden placeholder="Pega aquí chunks copiados y toca PEGAR otra vez"></textarea>
+  </div></div>`;
+  const tb=$('cedTools');for(const [k,n,col] of TOOLS){const b=document.createElement('button');b.className='ctool';b.dataset.k=k;b.innerHTML='<i style="background:'+col+'"></i>'+n;b.onclick=()=>{tool=k;syncTools()};tb.appendChild(b)}
+  ['pointerdown','touchstart','mousedown','wheel','keydown','keyup'].forEach(ev=>ced.addEventListener(ev,e=>e.stopPropagation(),{passive:ev!=='keydown'&&ev!=='keyup'}));
+  const cv=$('cedCv');
+  const cellAt=e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*CS),y=Math.floor((e.clientY-r.top)/r.height*CS);return x<0||y<0||x>=CS||y>=CS?-1:y*CS+x};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);painting=true;lastCell=-1;paint(cellAt(e))});
+  cv.addEventListener('pointermove',e=>{if(painting)paint(cellAt(e))});
+  const up=()=>{if(painting){painting=false;saveCH()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  $('cedClose').onclick=closeEditor;
+  $('cedSel').onchange=e=>{CH.cur=+e.target.value;saveCH();syncEd()};
+  $('cedNew').onclick=()=>{CH.list.push(newChunk('Chunk '+(CH.list.length+1)));CH.cur=CH.list.length-1;saveCH();syncEd()};
+  $('cedDup').onclick=()=>{const c=cur();if(!c)return;CH.list.push({...c,name:(c.name+' copia').slice(0,20)});CH.cur=CH.list.length-1;saveCH();syncEd()};
+  $('cedDel').onclick=()=>{if(!cur())return;if(!$('cedDel').dataset.sure){$('cedDel').dataset.sure=1;$('cedDel').textContent='¿SEGURO?';setTimeout(()=>{delete $('cedDel').dataset.sure;$('cedDel').textContent='BORRAR'},2500);return}
+    CH.list.splice(CH.cur,1);CH.cur=Math.max(0,CH.cur-1);if(!CH.list.length)CH.list.push(newChunk('Chunk 1'));saveCH();syncEd();delete $('cedDel').dataset.sure;$('cedDel').textContent='BORRAR'};
+  $('cedName').oninput=e=>{const c=cur();if(c){c.name=e.target.value.slice(0,20);saveCH();syncSel()}};
+  $('cedPaper').onchange=e=>{const c=cur();if(c){c.p=+e.target.value;saveCH()}};
+  $('cedW').onchange=e=>{const c=cur();if(c){c.w=+e.target.value;saveCH()}};
+  $('cedNoRot').onchange=e=>{const c=cur();if(c){c.norot=e.target.checked;saveCH()}};
+  $('cedUse').onchange=e=>{CH.use=e.target.checked;saveCH()};
+  $('cedTest1').onclick=()=>{const c=cur();if(c)startTest([c])};
+  $('cedTestAll').onclick=()=>{if(CH.list.length)startTest(CH.list)};
+  $('cedCopy').onclick=()=>{const t=JSON.stringify(CH.list.map(({name,c,l,d,p,w,norot})=>({name,c,l,d,p,w,norot})));const ta=$('cedTxt');ta.hidden=false;ta.value=t;ta.select();
+    const ok=()=>{$('cedCopy').textContent='¡COPIADO!';setTimeout(()=>$('cedCopy').textContent='COPIAR TODOS',1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>{try{document.execCommand('copy');ok()}catch(e){}});else{try{document.execCommand('copy');ok()}catch(e){}}};
+  $('cedPaste').onclick=()=>{const ta=$('cedTxt');if(ta.hidden||!ta.value.trim()){ta.hidden=false;ta.value='';ta.focus();return}
+    try{const v=JSON.parse(ta.value);const arr=(Array.isArray(v)?v:[v]).filter(c=>c&&typeof c.c==='string'&&c.c.length===CS*CS);
+      if(!arr.length)throw 0;for(const c of arr)CH.list.push({name:String(c.name||'Chunk').slice(0,20),c:c.c.replace(/[^0-5]/g,'0'),l:String(c.l||'').padEnd(CS*CS,'0').slice(0,CS*CS).replace(/[^0-3]/g,'0'),d:String(c.d||'').padEnd(CS*CS,'0').slice(0,CS*CS).replace(/[^01]/g,'0'),p:+c.p||0,w:+c.w||2,norot:!!c.norot});
+      CH.cur=CH.list.length-1;saveCH();syncEd();ta.hidden=true;$('cedPaste').textContent='¡PEGADO '+arr.length+'!';setTimeout(()=>$('cedPaste').textContent='PEGAR',1500)}
+    catch(e){$('cedPaste').textContent='NO VÁLIDO';setTimeout(()=>$('cedPaste').textContent='PEGAR',1500)}};
+  addEventListener('resize',()=>{if(!ced.hidden)drawEd()});
+}
+const cur=()=>CH.list[CH.cur];
+function setCh(str,i,v){return str.slice(0,i)+v+str.slice(i+1)}
+function paint(i){const c=cur();if(!c||i<0||i===lastCell)return;lastCell=i;
+  if(tool[0]==='L'){c.l=setCh(c.l,i,tool[1]);if(tool[1]!=='0'&&c.c[i]!=='0')c.c=setCh(c.c,i,'0')}
+  else if(tool==='D'){if(c.c[i]==='0')c.d=setCh(c.d,i,c.d[i]==='1'?'0':'1')}
+  else{c.c=setCh(c.c,i,tool);if(tool!=='0'){c.l=setCh(c.l,i,'0');c.d=setCh(c.d,i,'0')}}
+  drawEd()}
+function drawEd(){const c=cur(),cv=$('cedCv');if(!c)return;
+  const wrap=cv.parentElement,avail=Math.max(160,Math.min(wrap.clientWidth,innerHeight-(document.body.classList.contains('mobile')?40:90)));
+  const px=Math.floor(avail/CS)*CS,dpr=Math.min(2,devicePixelRatio||1);cv.style.width=cv.style.height=px+'px';cv.width=cv.height=px*dpr;
+  const g=cv.getContext('2d'),s=px*dpr/CS;g.fillStyle='#14110a';g.fillRect(0,0,cv.width,cv.height);
+  const col=Object.fromEntries(TOOLS.filter(t=>t[0].length===1&&t[0]!=='D').map(t=>[t[0],t[2]]));
+  for(let y=0;y<CS;y++)for(let x=0;x<CS;x++){const i=y*CS+x,t=c.c[i],X=x*s,Y=y*s;
+    if(t==='4'){g.fillStyle=col['0'];g.fillRect(X,Y,s,s);g.fillStyle=col['4'];g.fillRect(X+s*0.25,Y+s*0.25,s*0.5,s*0.5)}
+    else{g.fillStyle=col[t]||col['0'];g.fillRect(X,Y,s,s)}
+    if(t==='3'){g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=s*0.08;g.beginPath();g.moveTo(X,Y+s);g.lineTo(X+s,Y);g.stroke()}
+    if(t==='2'){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+s*0.5,s,s*0.5)}
+    if(c.d[i]==='1'){g.fillStyle='#8fd3ff';g.fillRect(X,Y+s*0.42,s,s*0.16)}
+    const L=c.l[i];if(L!=='0'){g.fillStyle=L==='1'?'#ffffff':L==='2'?'#ffb347':'#777';g.fillRect(X+s*0.2,Y+s*0.35,s*0.6,s*0.3)}
+  }
+  g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(let k=1;k<CS;k++){g.beginPath();g.moveTo(k*s,0);g.lineTo(k*s,cv.height);g.stroke();g.beginPath();g.moveTo(0,k*s);g.lineTo(cv.width,k*s);g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([s*0.3,s*0.3]);g.strokeRect(s*0.5,s*0.5,cv.width-s,cv.height-s);g.setLineDash([]);
+}
+function syncTools(){document.querySelectorAll('#cedTools .ctool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool))}
+function syncSel(){const sel=$('cedSel');sel.innerHTML='';CH.list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(c.name||'Chunk');sel.appendChild(o)});sel.value=CH.cur}
+function syncEd(){if(!CH.list.length){CH.list.push(newChunk('Chunk 1'));CH.cur=0;saveCH()}CH.cur=Math.min(CH.cur,CH.list.length-1);const c=cur();
+  syncSel();$('cedName').value=c.name||'';$('cedPaper').value=c.p||0;$('cedW').value=String(c.w||2);$('cedNoRot').checked=!!c.norot;$('cedUse').checked=!!CH.use;syncTools();drawEd()}
+function openEditor(){
+  if(MP.active){msg('Sal de la partida en línea antes de abrir el creador.',3);chatSys('Sal de la partida en línea antes de abrir el creador.');return}
+  if(!ced)buildEditor();
+  if(state==='play'||state==='pause'){state='menu';$('hud').hidden=true;flReset();TEST=false;if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}}
+  const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;
+  ced.hidden=false;syncEd();
+}
+function closeEditor(){ced.hidden=true;$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
+function startTest(list){
+  ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(c=>({c:c.c,l:c.l,d:c.d,p:c.p,w:c.w,norot:c.norot}));
+  state='menu';start();$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;msg('Modo prueba: sin Clark. Toca ✕ arriba a la izquierda para volver al creador.',4);
+}
+{const b=document.createElement('button');b.id='testX';b.hidden=true;b.textContent='✕ VOLVER AL CREADOR';document.body.appendChild(b);
+ b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();TEST=false;CHUNKS_ACTIVE=null;b.hidden=true;state='menu';$('hud').hidden=true;flReset();holder.visible=true;
+   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}openEditor()})}
 </script>
 </body>
 </html>
