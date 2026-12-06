@@ -63,7 +63,7 @@ body.mobile #rb{transform:scale(.92);transform-origin:right bottom}
 .rooms{display:grid;gap:6px;width:min(520px,100%);max-height:38vh;overflow-y:auto}
 .rooms .it{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(0,0,0,.4);border:1px solid rgba(243,236,200,.25)}
 .rooms .it span{flex:1}.rooms .it small{opacity:.7}.rooms .empty{opacity:.7;font-style:italic;padding:8px}
-#rName{font:inherit;font-size:16px;background:#221d0c;color:var(--ink);border:1px solid rgba(243,236,200,.4);min-height:40px;padding:4px 10px}
+#rName,#myName{font:inherit;font-size:16px;background:#221d0c;color:var(--ink);border:1px solid rgba(243,236,200,.4);min-height:40px;padding:4px 10px}
 .stack>button{min-width:240px}
 .lbl{margin:8px 0 0;font:400 20px/1 VT323,monospace;letter-spacing:2px;color:#cfc59a}
 .pick.big{font-size:26px;min-height:52px;padding:8px 22px}
@@ -144,7 +144,8 @@ body.mobile .keys{font-size:13px}
       <button class="ghost" id="backL">VOLVER</button>
     </div>
     <div id="scLobby" class="stack" hidden>
-      <div class="row"><p class="lbl" style="margin:0">SALAS</p><span id="whoAmI" class="sub"></span><button class="ghost small" id="gLogout">CERRAR SESIÓN</button></div>
+      <form id="nameForm" class="row" autocomplete="off"><label for="myName" class="lbl" style="margin:0">TU NOMBRE</label><input id="myName" maxlength="20" placeholder="Nombre visible"><button class="small">GUARDAR</button><button type="button" class="ghost small" id="gLogout">CERRAR SESIÓN</button></form>
+      <div class="row"><p class="lbl" style="margin:0">SALAS</p><span id="whoAmI" class="sub"></span></div>
       <div id="roomList" class="rooms"></div>
       <div class="row"><button class="ghost small" id="rRefresh">↻ REFRESCAR</button><button class="small" id="rCreate">CREAR SALA</button><button class="ghost small" id="backLb">VOLVER</button></div>
       <form id="rNewForm" class="row" hidden autocomplete="off"><input id="rName" maxlength="24" placeholder="Nombre de la sala"><select id="rMax"><option>2</option><option selected>4</option><option>6</option><option>8</option></select><button class="small">CREAR</button></form>
@@ -1248,7 +1249,8 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
       const app=A.initializeApp(FB_CFG);NET.F={...Au,...D,auth:Au.getAuth(app),db:D.getDatabase(app)};NET.available=true;
       Au.getRedirectResult(NET.F.auth).catch(()=>{});
       Au.onAuthStateChanged(NET.F.auth,u=>{NET.user=u?{id:u.uid,name:(u.displayName||(u.email||'Jugador').split('@')[0]).slice(0,24)}:null;
-        if(u){const F=NET.F,r=F.ref(F.db,'users/'+u.uid);F.get(r).then(sn=>F.update(r,{name:NET.user.name,email:u.email||'',lastSeen:F.serverTimestamp(),...(sn.exists()?{}:{created:F.serverTimestamp()})})).catch(()=>{});
+        if(u){const F=NET.F,r=F.ref(F.db,'users/'+u.uid);F.get(r).then(sn=>{const v=sn.val()||{};if(v.display){NET.user.name=v.display;$('whoAmI').textContent='';$('myName').value=v.display}else $('myName').value=NET.user.name;
+            return F.update(r,{google:(u.displayName||'').slice(0,40),email:u.email||'',lastSeen:F.serverTimestamp(),...(sn.exists()?{}:{created:F.serverTimestamp()})})}).catch(()=>{});
           if(!$('scLogin').hidden){showMenu('scLobby');refreshRooms()}}});
     }catch(e){NET.available=false}
   },
@@ -1264,13 +1266,15 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
     for(const [id,r] of Object.entries(v)){const n=Object.keys(r.players||{}).length;if(!n||now-(r.created||0)>4*3600e3)continue;out.push({id,name:r.name||'Sala',hostName:r.hostName||'',max:r.max||4,count:n,started:!!r.playing})}
     return out.sort((a,b)=>a.count>=a.max?1:-1)},
   async createRoom(name,max){const F=NET.F,u=NET.user,rr=F.push(F.ref(F.db,'rooms')),id=rr.key;
-    await F.onDisconnect(F.ref(F.db,'game/'+id)).remove();await F.onDisconnect(rr).remove();
+    // primero la sala; los avisos de desconexión se validan al registrarlos, así que van después
     await F.set(rr,{name:name.slice(0,24),host:u.id,hostName:u.name,max,created:F.serverTimestamp(),round:0,seed:0,playing:false,players:{[u.id]:{name:u.name,char:pick}}});
+    await F.onDisconnect(F.ref(F.db,'game/'+id)).remove().catch(()=>{});await F.onDisconnect(rr).remove().catch(()=>{});
     NET.watch(id)},
   async joinRoom(id){const F=NET.F,u=NET.user,sn=await F.get(F.ref(F.db,'rooms/'+id));const r=sn.val();
     if(!r)throw new Error('La sala ya no existe.');if(Object.keys(r.players||{}).length>=(r.max||4))throw new Error('La sala está llena.');
-    const pr=F.ref(F.db,'rooms/'+id+'/players/'+u.id);await F.onDisconnect(pr).remove();await F.onDisconnect(F.ref(F.db,'game/'+id+'/p/'+u.id)).remove();
-    await F.set(pr,{name:u.name,char:pick});NET.watch(id)},
+    const pr=F.ref(F.db,'rooms/'+id+'/players/'+u.id);
+    await F.set(pr,{name:u.name,char:pick});
+    await F.onDisconnect(pr).remove().catch(()=>{});await F.onDisconnect(F.ref(F.db,'game/'+id+'/p/'+u.id)).remove().catch(()=>{});NET.watch(id)},
   watch(id){const F=NET.F;NET.unsub.forEach(f=>f());NET.unsub=[];
     NET.unsub.push(F.onValue(F.ref(F.db,'rooms/'+id),sn=>{const r=sn.val();
       if(!r||!r.players||!r.players[NET.user.id]){const was=NET.room;NET.room=null;if(was)roomGone(was);return}
@@ -1281,6 +1285,9 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
   async startGame(){const F=NET.F,r=NET.room;if(!r||r.host!==NET.user.id)return;
     await F.remove(F.ref(F.db,'game/'+r.id)).catch(()=>{});
     await F.update(F.ref(F.db,'rooms/'+r.id),{round:(r.round||0)+1,seed:(Math.random()*1e9)|0,playing:true})},
+  async setName(n){const F=NET.F;n=n.replace(/[<>]/g,'').trim().slice(0,20);if(!n)throw new Error('Escribe un nombre.');
+    await F.update(F.ref(F.db,'users/'+NET.user.id),{display:n});NET.user.name=n;
+    const r=NET.room;if(r){await F.set(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id+'/name'),n).catch(()=>{});if(r.host===NET.user.id)await F.set(F.ref(F.db,'rooms/'+r.id+'/hostName'),n).catch(()=>{})}},
   setChar(c){const F=NET.F,r=NET.room;if(F&&r)F.set(F.ref(F.db,'rooms/'+r.id+'/players/'+NET.user.id+'/char'),c).catch(()=>{})},
   onRoom:null};
 NET.init();
@@ -1374,7 +1381,7 @@ $('backL').onclick=$('backLb').onclick=()=>showMenu('scMode');
 $('gLogin').onclick=async()=>{try{await NET.signIn();showMenu('scLobby');refreshRooms()}catch(e){$('loginMsg').textContent=e.message}};
 $('gLogout').onclick=async()=>{await NET.signOut();showMenu('scLogin')};
 async function refreshRooms(){
-  $('whoAmI').textContent=NET.user?NET.user.name:'';
+  if(NET.user&&!$('myName').value)$('myName').value=NET.user.name;$('whoAmI').textContent='';
   const l=$('roomList');l.innerHTML='<div class="empty">Buscando salas…</div>';
   let rooms=[];try{rooms=await NET.listRooms()}catch(e){}
   l.innerHTML='';
@@ -1385,6 +1392,8 @@ async function refreshRooms(){
     b.onclick=async()=>{try{await NET.joinRoom(r.id);showRoom()}catch(e){refreshRooms()}};d.appendChild(b);l.appendChild(d)}
 }
 $('rRefresh').onclick=refreshRooms;
+$('nameForm').addEventListener('submit',async e=>{e.preventDefault();try{await NET.setName($('myName').value);$('whoAmI').textContent='Nombre guardado: '+NET.user.name}catch(err){$('whoAmI').textContent=err.message}});
+$('myName').addEventListener('keydown',e=>e.stopPropagation());
 $('rCreate').onclick=()=>{$('rNewForm').hidden=!$('rNewForm').hidden;if(!$('rNewForm').hidden){$('rName').value=(NET.user?NET.user.name.split(' ')[0]+' · ':'')+'Sala';$('rName').focus()}};
 $('rNewForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('rName').value.trim()||'Sala';try{await NET.createRoom(n,+$('rMax').value);$('rNewForm').hidden=true;showRoom()}catch(err){$('whoAmI').textContent=err.message}});
 ['rName'].forEach(id=>{$(id).addEventListener('keydown',e=>e.stopPropagation())});
