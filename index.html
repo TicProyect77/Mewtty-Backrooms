@@ -1536,18 +1536,27 @@ function menuScene(){
   MS.started=false;P.y=0;P.vy=0;P.x=MS.ox+5;P.z=MS.oy+4.6;P.yaw=Math.PI;setCur(0);
 }
 const MV={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3()};
+const ease=k=>k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 function menuCam(dt){
   if(!MS.started&&AV.cur&&!$('menu').hidden){MS.started=true;MS.t0=performance.now()}
   const t=MS.started?(performance.now()-MS.t0)/1000:0,cx=MS.ox+5,cz=MS.oy+7,wide=innerWidth/innerHeight>1.45&&innerWidth>760;
-  // tramo 1: mirando la alfombra frente a sus pies; tramo 2: sube y retrocede hasta encuadrarlo (como en el video)
-  const k=Math.min(1,Math.max(0,(t-0.7)/1.7)),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-  // en pantallas anchas el menú queda a la izquierda: el personaje se ve a ~68 % del ancho
-  const dist=2.15,halfW=Math.tan(camera.fov*Math.PI/360)*camera.aspect*dist,side=wide?0.36*halfW:0;
-  MV.a.set(cx+0.05,0.42,cz-0.95);MV.b.set(cx+side,0.95,cz-dist);camera.position.lerpVectors(MV.a,MV.b,e);
-  MV.c.set(cx,0,cz-0.55);MV.d.set(cx+side,0.7,cz);MV.c.lerp(MV.d,e);
-  const sw=Math.min(1,t/3);camera.position.x+=Math.sin(t*0.53)*0.025*sw;camera.position.y+=Math.sin(t*0.81)*0.012*sw;
+  // en pantallas anchas el menú queda a la izquierda: el personaje se ve a ~64 % del ancho, grande
+  const dist=1.5,halfW=Math.tan(camera.fov*Math.PI/360)*camera.aspect*dist,side=wide?0.28*halfW:0;
+  // entrada como en el video: primero la alfombra; luego la cámara se levanta mirando de abajo hacia arriba
+  // y aparecen los pies arriba de la imagen, después las piernas, el torso y la cabeza (el personaje llega desde la derecha al centro)
+  const k=ease(Math.min(1,Math.max(0,(t-0.9)/1.5))),drift=Math.min(t,0.9)*0.06;
+  MV.a.set(cx+side+0.3,0.3,cz-dist-0.1+drift);MV.b.set(cx+side,0.8,cz-dist);camera.position.lerpVectors(MV.a,MV.b,k);
+  MV.c.set(cx+side+0.22,0,cz-dist+0.12+drift);MV.d.set(cx+side,0.66,cz);MV.c.lerp(MV.d,k);
+  const sw=Math.min(1,Math.max(0,t-2.4));camera.position.x+=Math.sin(t*0.53)*0.02*sw;camera.position.y+=Math.sin(t*0.81)*0.01*sw;
   camera.lookAt(MV.c);
-  if(AV.cur){AV.g.visible=true;AV.g.position.set(cx,0,cz);AV.g.rotation.y=0;animateAvatar(0,dt,0,false)}
+  renderer.toneMappingExposure=0.42;
+  if(AV.cur){const c=AV.cur;AV.g.visible=true;AV.g.position.set(cx,0,cz);AV.g.rotation.y=0;animateAvatar(0,dt,0,false);
+    // animación de inactividad: respira, mueve un poco los brazos y balancea el peso
+    const T=performance.now()/1000,br=Math.sin(T*1.7);
+    c.root.position.y=0.006*br;c.root.scale.set(1,1+0.007*br,1+0.004*br);
+    c.root.rotation.y=0.06*Math.sin(T*0.37);c.root.rotation.x=0.012*br;c.root.rotation.z=0.018*Math.sin(T*0.37+1);
+    if(c.A[0]){c.A[0].rotation.x=0.05*Math.sin(T*1.1);c.A[0].rotation.z=-0.035*(1+br)}
+    if(c.A[1]){c.A[1].rotation.x=0.05*Math.sin(T*1.1+2.2);c.A[1].rotation.z=0.035*(1+br)}}
   holder.visible=false;
 }
 function newGame(){
@@ -1561,7 +1570,7 @@ function newGame(){
 function start(){
   initAudio();
   if((state==='menu'||state==='over')&&!MP.active&&!TEST){CHUNKS_ACTIVE=chunkList();CHUNK_SINGLE=false}
-  if(state==='menu'||state==='over'){MS.on=false;newGame()}
+  if(state==='menu'||state==='over'){MS.on=false;renderer.toneMappingExposure=0.85;if(AV.cur)AV.cur.root.scale.set(1,1,1);newGame()}
   if(TEST)notes.forEach(n=>n.g.visible=false);
   $('menu').hidden=true;$('over').hidden=true;$('cfg').hidden=true;$('hud').hidden=false;state='play';cfgFromGame=false;menuWas=false;showMenu('scMain');
   if(!('ontouchstart'in window))lock();
