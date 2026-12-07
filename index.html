@@ -109,6 +109,34 @@ body.mobile .keys{font-size:13px}
 #loadScr .lbar{height:12px;margin:10px 0 6px;background:rgba(40,30,0,.25);outline:2px solid rgba(40,30,0,.6)}
 #loadScr .lbar i{display:block;height:100%;width:0;background:#2b2104}
 #loadScr .ltxt{font-size:clamp(16px,2.6vw,22px);opacity:.85}
+/* viñetas negras a los lados de la pantalla de carga */
+#loadScr::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.85) 10%,rgba(0,0,0,.45) 22%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.85) 90%,#000 100%)}
+#loadScr .lbox{z-index:1}
+/* fundido a negro (después de las cargas y entre planos de cámara) */
+#cine{position:fixed;inset:0;background:#000;pointer-events:none;z-index:29;opacity:0}
+/* menú principal nuevo (con cuenta) */
+#hub{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:VT323,monospace;color:var(--ink)}
+#hub[hidden]{display:none}
+#hub>*{pointer-events:auto}
+#hub::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.65) 100%),linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 25%,rgba(0,0,0,0) 75%,rgba(0,0,0,.45) 100%)}
+#hubTop{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px}
+#hubUser{position:absolute;left:16px;top:14px;font-size:20px;letter-spacing:.06em;opacity:.85;pointer-events:none}
+#hubTitle{position:absolute;right:16px;top:12px;font-size:24px;letter-spacing:.12em;color:var(--y);opacity:.85;pointer-events:none}
+.hcol{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:12px;width:min(28vw,250px)}
+#hubL{left:16px}#hubR{right:16px}
+.hbtn{font:22px/1 VT323,monospace;letter-spacing:.08em;min-height:52px;padding:6px 14px;background:rgba(10,8,3,.62);color:var(--ink);outline:1px solid rgba(243,236,200,.45);display:flex;align-items:center;gap:10px;text-align:left;backdrop-filter:blur(3px)}
+.hbtn:hover,.hbtn:focus-visible{outline-color:var(--y);background:rgba(40,32,10,.7)}
+.hbtn .ic{font:22px/1 system-ui,sans-serif;width:28px;text-align:center}
+#coinBox{display:flex;align-items:stretch;background:rgba(10,8,3,.62);outline:1px solid rgba(232,212,122,.7);backdrop-filter:blur(3px);min-height:52px}
+#coinBox .cv{flex:1;display:flex;align-items:center;gap:8px;padding:4px 12px;font-size:24px}
+#coinBox .cv b{color:var(--y);font-weight:400;font-size:28px}
+#coinBox .cv small{font-size:16px;opacity:.75}
+#coinPlus{min-width:52px;min-height:0;padding:0;font:30px/1 VT323,monospace;background:rgba(232,212,122,.9);color:#1a1606}
+#hubPlay{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:38px/1 VT323,monospace;letter-spacing:.2em;min-width:min(60vw,320px);min-height:66px;background:var(--y);color:#1a1606;outline:none;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 24px rgba(232,212,122,.35)}
+#hubToast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);font-size:22px;background:rgba(0,0,0,.7);padding:6px 14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#hubToast.on{opacity:1}
+body.mobile .hbtn{min-height:42px;font-size:18px}body.mobile #coinBox{min-height:42px}body.mobile #hubPlay{min-height:50px;font-size:28px;bottom:10px;min-width:220px}body.mobile .hcol{width:min(26vw,230px)}
+body.mobile #hubTitle{font-size:18px}body.mobile #hubUser{font-size:16px}body.mobile .hcol{gap:8px}
 #ced{position:fixed;inset:0;z-index:40;background:#14110a;color:var(--ink);overflow:auto;padding:10px;font-size:14px}
 #ced[hidden]{display:none}
 .cedwrap{display:flex;gap:14px;align-items:flex-start;justify-content:center;min-height:100%}
@@ -203,6 +231,21 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 </div>
 <div id="joy"><i></i></div>
 
+<div id="cine"></div>
+<div id="hub" hidden>
+  <div id="hubUser"></div><div id="hubTitle">MEWTTY BACKROOMS</div>
+  <div id="hubTop"><button class="sq" id="hubCfg" title="Configuración" aria-label="Configuración">⚙</button><button class="sq" id="hubFs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
+  <div class="hcol" id="hubL">
+    <div id="coinBox"><div class="cv"><span class="ic" aria-hidden="true">🪙</span><b id="coinN">0</b><small>MewCoins</small></div><button id="coinPlus" aria-label="Conseguir MewCoins">+</button></div>
+    <button class="hbtn" id="hubShop"><span class="ic" aria-hidden="true">🛒</span>TIENDA</button>
+  </div>
+  <div class="hcol" id="hubR">
+    <button class="hbtn" id="hubCust"><span class="ic" aria-hidden="true">👕</span>PERSONALIZACIÓN</button>
+    <button class="hbtn" id="hubClass"><span class="ic" aria-hidden="true">🎭</span>CLASES</button>
+  </div>
+  <div id="hubToast"></div>
+  <button id="hubPlay">JUGAR</button>
+</div>
 <div class="ov" id="menu">
   <button class="ghost fsmini" id="fs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
   <div class="card">
@@ -211,20 +254,21 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
     <p id="status">Cargando a Clark…</p>
     <p id="tip" aria-live="polite"></p>
     <div id="scMain" class="stack">
-      <button id="play">JUGAR</button>
+      <button id="play">INGRESAR</button>
       <button class="ghost" id="restart" hidden>REINICIAR</button>
-      <button class="ghost" id="cfgBtn">CONFIGURACIÓN</button>
+      <button class="ghost" id="cfgBtn" hidden>CONFIGURACIÓN</button>
     </div>
     <div id="scMode" class="stack" hidden>
       <p class="lbl">MODO DE JUEGO</p>
-      <button id="mSolo">UN JUGADOR</button>
-      <button id="mOnline">EN LÍNEA</button>
+      <button id="mOnline">MULTIJUGADOR</button>
+      <button id="mSolo">SOLITARIO</button>
       <button class="ghost" id="back0">VOLVER</button>
     </div>
     <div id="scLogin" class="stack" hidden>
-      <p class="lbl">EN LÍNEA</p>
-      <p class="sub" id="loginMsg">Para jugar en línea entra con tu cuenta de Google (Gmail).</p>
+      <p class="lbl">TU CUENTA</p>
+      <p class="sub" id="loginMsg">Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.</p>
       <button id="gLogin">ENTRAR CON GOOGLE</button>
+      <button class="ghost" id="gGuest" hidden>ENTRAR COMO INVITADO</button>
       <button class="ghost" id="backL">VOLVER</button>
     </div>
     <div id="scLobby" class="stack" hidden>
@@ -1543,11 +1587,11 @@ function menuScene(){
   MS.on=false;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;if(x<3||y<5||x+4>=N||y+2>=N)continue;
     if(grid[gi(x,y)]===4&&grid[gi(x,y+2)]===4&&grid[gi(x+4,y+2)]===4){MS.ox=x-3;MS.oy=y-5;MS.on=true;break}}
   notes.forEach(n=>n.g.visible=false);if(doorG)doorG.visible=false;
-  MS.started=false;P.y=0;P.vy=0;P.x=MS.ox+5;P.z=MS.oy+4.6;P.yaw=Math.PI;setCur(0);
+  MS.started=false;if(!HUB.entered)MS.mode='intro';P.y=0;P.vy=0;P.x=MS.ox+5;P.z=MS.oy+4.6;P.yaw=Math.PI;setCur(0);
 }
 const MV={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3()};
 const ease=k=>k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-function menuCam(dt){
+function menuCam(dt,onlyAvatar){
   if(!MS.started&&AV.cur&&!$('menu').hidden&&$('loadScr').hidden){MS.started=true;MS.t0=performance.now()}
   const t=MS.started?(performance.now()-MS.t0)/1000:0,cx=MS.ox+5,cz=MS.oy+7,wide=innerWidth/innerHeight>1.45&&innerWidth>760;
   // en pantallas anchas el menú queda a la izquierda: el personaje se ve a ~64 % del ancho, grande
@@ -1555,11 +1599,11 @@ function menuCam(dt){
   // entrada como en el video: primero la alfombra; luego la cámara se levanta mirando de abajo hacia arriba
   // y aparecen los pies arriba de la imagen, después las piernas, el torso y la cabeza (el personaje llega desde la derecha al centro)
   const k=ease(Math.min(1,Math.max(0,(t-1.3)/2.6))),drift=Math.min(t,1.3)*0.045;
-  MV.a.set(cx+side+0.3,0.3,cz-dist-0.1+drift);MV.b.set(cx+side,0.8,cz-dist);camera.position.lerpVectors(MV.a,MV.b,k);
+  if(!onlyAvatar){MV.a.set(cx+side+0.3,0.3,cz-dist-0.1+drift);MV.b.set(cx+side,0.8,cz-dist);camera.position.lerpVectors(MV.a,MV.b,k)}
   MV.c.set(cx+side+0.22,0,cz-dist+0.12+drift);MV.d.set(cx+side,0.66,cz);MV.c.lerp(MV.d,k);
-  const sw=Math.min(1,Math.max(0,t-3.9));camera.position.x+=Math.sin(t*0.53)*0.02*sw;camera.position.y+=Math.sin(t*0.81)*0.01*sw;
-  camera.lookAt(MV.c);
-  renderer.toneMappingExposure=0.42;
+  const sw=Math.min(1,Math.max(0,t-3.9));
+  if(!onlyAvatar){camera.position.x+=Math.sin(t*0.53)*0.02*sw;camera.position.y+=Math.sin(t*0.81)*0.01*sw;camera.lookAt(MV.c)}
+  renderer.toneMappingExposure=MS.mode==='hub'?0.3:0.42;
   if(AV.cur){const c=AV.cur;AV.g.visible=true;AV.g.position.set(cx,0,cz);AV.g.rotation.y=0;animateAvatar(0,dt,0,false);
     // animación de inactividad: respira, mueve un poco los brazos y balancea el peso
     const T=performance.now()/1000,br=Math.sin(T*1.7);
@@ -1568,6 +1612,45 @@ function menuCam(dt){
     if(c.A[0]){c.A[0].rotation.x=0.05*Math.sin(T*1.1);c.A[0].rotation.z=-0.035*(1+br)}
     if(c.A[1]){c.A[1].rotation.x=0.05*Math.sin(T*1.1+2.2);c.A[1].rotation.z=0.035*(1+br)}}
   holder.visible=false;
+}
+/* ---------- Menú principal nuevo (con cuenta) ----------
+   INGRESAR pide la cuenta (Google) y lleva a este menú: el personaje de fondo con planos de cámara lentos y fundidos,
+   JUGAR abajo, Configuración y Pantalla completa arriba, MewCoins + Tienda a la izquierda, Personalización y Clases a la derecha */
+const HUB={on:false,entered:false,guest:false,shot:0,t0:0,order:[]};
+function hubToast(t){const el=$('hubToast');el.textContent=t;el.classList.add('on');clearTimeout(hubToast.tm);hubToast.tm=setTimeout(()=>el.classList.remove('on'),1600)}
+function openHub(){HUB.on=true;HUB.entered=true;$('menu').hidden=true;$('hub').hidden=false;
+  $('hubUser').textContent=NET.user?'👤 '+NET.user.name:HUB.guest?'👤 Invitado':'';
+  if(MS.mode!=='hub'){MS.mode='hub';HUB.shot=-1;HUB.t0=0}}
+function closeHub(){HUB.on=false;$('hub').hidden=true}
+function enterGame(){ // después de tener cuenta
+  closeHub();cineFade(()=>openHub())}
+function cineFade(fn,ms=650){const c=$('cine');c.style.transition='opacity '+ms+'ms';c.style.opacity=1;setTimeout(()=>{fn&&fn();c.style.opacity=0},ms)}
+$('play').onclick=()=>{if(state==='pause'){start();return}
+  if(NET.user||HUB.guest){enterGame();return}
+  showMenu('scLogin');const ok=NET.available;$('gLogin').hidden=!ok;$('gGuest').hidden=ok;
+  $('loginMsg').textContent=ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
+$('gGuest').onclick=()=>{HUB.guest=true;enterGame()};
+$('hubPlay').onclick=()=>{closeHub();$('menu').hidden=false;showMenu('scMode')};
+$('hubCfg').onclick=()=>openCfg();$('hubFs').onclick=toggleFS;
+for(const id of ['coinPlus','hubShop','hubCust','hubClass'])$(id).onclick=()=>hubToast('Próximamente');
+// planos de cámara (como cuando te quedas quieto en Forza): lentos, con fundido a negro entre uno y otro
+// ángulo 0 = de frente al personaje; cada plano: [duración, (k)=>[ángulo, distancia, altura cámara, altura mirada]]
+const SHOTS=[
+  [8,k=>[-0.55+0.2*k,1.25,0.15+0.95*k,0.25+0.7*k]],          // de abajo hacia arriba, tres cuartos
+  [8,k=>[0.15,1.7-0.15*k,1.95-0.85*k,1.0-0.25*k]],             // de arriba hacia abajo
+  [9,k=>[-0.95+1.9*k,1.7,0.72,0.74]],                          // de lado a lado
+  [8,k=>[0.35-0.15*k,0.95-0.2*k,1.04,0.99]],                   // primer plano de la cara
+  [8,k=>[2.7-0.45*k,1.35,0.28,0.9]],                           // desde atrás, ángulo bajo
+  [8,k=>[0.65,1.1,0.25+0.1*k,0.05+0.95*k]],                    // de los pies a la cabeza
+  [9,k=>[0.9-1.8*k,1.45,1.25,0.8]]];                            // de lado a lado desde arriba
+function hubCam(dt){const now=performance.now()/1000;
+  if(HUB.shot<0||now-HUB.t0>SHOTS[HUB.shot][0]){
+    if(!HUB.order.length){HUB.order=SHOTS.map((_,i)=>i).sort(()=>Math.random()-0.5);if(HUB.order[0]===HUB.shot)HUB.order.push(HUB.order.shift())}
+    HUB.shot=HUB.order.shift();HUB.t0=now}
+  const [D,f]=SHOTS[HUB.shot],t=now-HUB.t0,k=t/D,e=k*k*(3-2*k),[a,d,y,ly]=f(e),cx=MS.ox+5,cz=MS.oy+7;
+  camera.position.set(cx+Math.sin(a)*d,y,cz-Math.cos(a)*d);MV.c.set(cx,ly,cz);camera.lookAt(MV.c);
+  // fundido al empezar y al terminar cada plano
+  const fo=Math.max(0,1-t/0.9,1-(D-t)/0.9);$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3);
 }
 function newGame(){
   flReset();P.alive=true;P.escaped=false;
@@ -1580,9 +1663,9 @@ function newGame(){
 function start(){
   initAudio();
   if((state==='menu'||state==='over')&&!MP.active&&!TEST){CHUNKS_ACTIVE=chunkList();CHUNK_SINGLE=false}
-  if(state==='menu'||state==='over'){MS.on=false;renderer.toneMappingExposure=0.85;if(AV.cur)AV.cur.root.scale.set(1,1,1);newGame()}
+  if(state==='menu'||state==='over'){closeHub();$('cine').style.opacity=0;MS.on=false;renderer.toneMappingExposure=0.85;if(AV.cur)AV.cur.root.scale.set(1,1,1);newGame()}
   if(TEST)notes.forEach(n=>n.g.visible=false);
-  $('menu').hidden=true;$('over').hidden=true;$('cfg').hidden=true;$('hud').hidden=false;state='play';cfgFromGame=false;menuWas=false;showMenu('scMain');
+  $('menu').hidden=true;$('over').hidden=true;$('cfg').hidden=true;$('hud').hidden=false;state='play';cfgFromGame=false;menuWas=false;showMenu('scMain');$('play').textContent='INGRESAR';
   if(!('ontouchstart'in window))lock();
   if(elapsed<1&&!TEST)msg(nF>1?'Encuentra las 6 notas: hay en los dos pisos. Escucha sus pasos.':'Encuentra las 6 notas. Escucha sus pasos.',5);
 }
@@ -1599,6 +1682,11 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();$(
 // pantalla de carga de 10 s antes de jugar (pedido de Mewtty), con porcentaje
 const LOAD_TXT=['Entrando al Nivel Amarillo…','Encendiendo los fluorescentes…','Escondiendo las notas…','Despertando a Clark…','Cuidado con los pasos…'];
 let loadingOn=false;
+function fromBlack(ms){const c=$('cine');c.style.transition='none';c.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0}))}
+// pantalla completa automática: el navegador solo la permite tras un toque o una tecla, así que se pide con el primer toque
+{const goFS=()=>{removeEventListener('pointerdown',goFS,true);removeEventListener('keydown',goFS,true);const d=document,el=d.documentElement;
+   if(d.fullscreenElement||d.webkitFullscreenElement)return;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ addEventListener('pointerdown',goFS,true);addEventListener('keydown',goFS,true)}
 function loadingThen(fn){if(loadingOn)return;loadingOn=true;
   if(!('ontouchstart'in window))lock();initAudio();
   const el=$('loadScr'),T0=performance.now(),D=10000;el.classList.remove('out');el.hidden=false;
@@ -1607,14 +1695,13 @@ function loadingThen(fn){if(loadingOn)return;loadingOn=true;
     const p=Math.floor(100*(k<1?Math.min(0.99,k+0.035*Math.sin(k*17)*(1-k)):1));
     $('lPct').textContent=p+'%';$('lBar').style.width=p+'%';$('lTxt').textContent=LOAD_TXT[Math.min(LOAD_TXT.length-1,Math.floor(k*LOAD_TXT.length))];
     if(k<1){requestAnimationFrame(step);return}
-    setTimeout(()=>{fn();el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');loadingOn=false},650)},120)};
+    setTimeout(()=>{fn();fromBlack(1200);el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');loadingOn=false},650)},120)};
   step()}
 $('start').onclick=()=>loadingThen(start);
 $('fs').onclick=toggleFS;$('fs2').onclick=toggleFS;
 // menú por pasos: JUGAR → elegir personaje → COMENZAR; en pausa JUGAR continúa
 function showMenu(id){['scMain','scMode','scLogin','scLobby','scRoom','scChar'].forEach(k=>$(k).hidden=k!==id)}
-$('play').onclick=()=>{if(state==='pause'){start();return}showMenu('scMode')};
-$('back0').onclick=()=>showMenu('scMain');
+$('back0').onclick=()=>{if(HUB.entered)openHub();else showMenu('scMain')};
 $('mSolo').onclick=()=>showMenu('scChar');
 $('back1').onclick=()=>showMenu('scMode');
 /* ---------- En línea: cuentas y salas ----------
@@ -1632,7 +1719,7 @@ const NET={available:false,user:null,room:null,F:null,unsub:[],
       Au.onAuthStateChanged(NET.F.auth,u=>{NET.user=u?{id:u.uid,name:(u.displayName||(u.email||'Jugador').split('@')[0]).slice(0,24)}:null;
         if(u){const F=NET.F,r=F.ref(F.db,'users/'+u.uid);F.get(r).then(sn=>{const v=sn.val()||{};if(v.display){NET.user.name=v.display;$('whoAmI').textContent='';$('myName').value=v.display}else $('myName').value=NET.user.name;
             return F.update(r,{google:(u.displayName||'').slice(0,40),email:u.email||'',lastSeen:F.serverTimestamp(),...(sn.exists()?{}:{created:F.serverTimestamp()})})}).catch(()=>{});
-          if(!$('scLogin').hidden){showMenu('scLobby');refreshRooms()}}
+          if(!$('scLogin').hidden){if(!HUB.entered)enterGame();else{showMenu('scLobby');refreshRooms()}}}
         chatJoin(u?'_lobby':null)});
     }catch(e){NET.available=false}
   },
@@ -1763,10 +1850,10 @@ function animRemote(r,dt){
   r.rig.root.position.y=-r.cw*r.rig.legLen*0.5;r.rig.root.rotation.x=-(0.03+0.16*run)*r.w-0.22*r.cw;
 }
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('mOnline').onclick=()=>{if(NET.user){showMenu('scLobby');refreshRooms()}else{showMenu('scLogin');$('loginMsg').textContent=NET.available?'Para jugar en línea entra con tu cuenta de Google (Gmail).':'El modo en línea está en construcción: pronto podrás entrar con tu Gmail, crear salas y jugar con otros.'}};
-$('backL').onclick=$('backLb').onclick=()=>showMenu('scMode');
-$('gLogin').onclick=async()=>{try{await NET.signIn();showMenu('scLobby');refreshRooms()}catch(e){$('loginMsg').textContent=e.message}};
-$('gLogout').onclick=async()=>{await NET.signOut();showMenu('scLogin')};
+$('mOnline').onclick=()=>{if(HUB.guest&&!NET.user){showMenu('scLogin');$('gGuest').hidden=true;$('gLogin').hidden=!NET.available;$('loginMsg').textContent='El multijugador necesita una cuenta de Google y solo funciona en la página del juego en internet.';return}if(NET.user){showMenu('scLobby');refreshRooms()}else{showMenu('scLogin');$('loginMsg').textContent=NET.available?'Para jugar en línea entra con tu cuenta de Google (Gmail).':'El modo en línea está en construcción: pronto podrás entrar con tu Gmail, crear salas y jugar con otros.'}};
+$('backL').onclick=()=>{if(!HUB.entered){showMenu('scMain');return}showMenu('scMode')};$('backLb').onclick=()=>showMenu('scMode');
+$('gLogin').onclick=async()=>{try{await NET.signIn();if(!HUB.entered){if(NET.user)enterGame();return}showMenu('scLobby');refreshRooms()}catch(e){$('loginMsg').textContent=e.message}};
+$('gLogout').onclick=async()=>{await NET.signOut();HUB.entered=false;HUB.guest=false;MS.mode='intro';showMenu('scMain')};
 async function refreshRooms(){
   if(NET.user&&!$('myName').value)$('myName').value=NET.user.name;$('whoAmI').textContent='';
   const l=$('roomList');l.innerHTML='<div class="empty">Buscando salas…</div>';
@@ -2143,7 +2230,7 @@ function loop(){
   }else if(state==='pause'&&MP.active){
     // en línea la partida no se detiene: Clark y los demás siguen
     if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
-  }else if(state==='menu'&&MS.on){menuCam(dt);
+  }else if(state==='menu'&&MS.on){if(MS.mode==='hub')hubCam(dt);menuCam(dt,MS.mode==='hub');
   }else if(state==='menu'){
     camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
@@ -2161,7 +2248,7 @@ loop();
  const step=()=>{const ready=MS.on?!!AV.cur:true,el2=performance.now()-T0,goal=ready?100:88;
    shown+=(Math.min(goal,el2/30)-shown)*0.08;const p=Math.min(100,Math.floor(ready&&el2>3000?Math.max(shown,shown+1):shown));
    $('lPct').textContent=Math.min(p,100)+'%';$('lBar').style.width=Math.min(p,100)+'%';
-   if(ready&&el2>3000&&shown>99){$('lPct').textContent='100%';$('lBar').style.width='100%';el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out')},650);return}
+   if(ready&&el2>3000&&shown>99){$('lPct').textContent='100%';$('lBar').style.width='100%';fromBlack(1400);el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out')},650);return}
    requestAnimationFrame(step)};step()}
 if(location.hash==='#autoplay')start();},0);
 loadMewtty().then(loadFlashlight).then(loadClark);
@@ -2448,7 +2535,7 @@ function syncSel(){const sel=$('cedSel');sel.innerHTML='';CH.list.forEach((c,i)=
 function syncEd(){if(!CH.list.length){CH.list.push(shapeChunk('L','Chunk 1'));CH.cur=0;saveCH()}CH.cur=Math.min(CH.cur,CH.list.length-1);const c=cur();
   syncSel();$('cedName').value=c.name||'';$('cedPaper').value=c.p||0;$('cedW').value=String(c.w||2);$('cedNoRot').checked=!!c.norot;$('cedUse').checked=!!CH.use;
   $('cedSW').value=c.W;$('cedSH').value=c.H;$('cedF0').classList.toggle('on',!edL);$('cedF1').classList.toggle('on',!!edL);syncTools();drawEd()}
-function openEditor(){
+function openEditor(){closeHub();
   if(MP.active){msg('Sal de la partida en línea antes de abrir el creador.',3);chatSys('Sal de la partida en línea antes de abrir el creador.');return}
   if(!ced)buildEditor();
   LIVE=false;ced.classList.remove('live');$('testE').hidden=true;
@@ -2456,7 +2543,7 @@ function openEditor(){
   const adj=$('adj');if(adj)adj.hidden=true;$('menu').hidden=true;$('cfg').hidden=true;$('over').hidden=true;closeChat();$('testX').hidden=true;$('testF').hidden=true;
   ced.hidden=false;syncEd();
 }
-function closeEditor(){ced.hidden=true;try{menuScene()}catch(e){}$('menu').hidden=false;showMenu('scMain');$('play').textContent='JUGAR';$('restart').hidden=true}
+function closeEditor(){ced.hidden=true;try{menuScene()}catch(e){}$('play').textContent='INGRESAR';if(HUB.entered){MS.mode='hub';HUB.shot=-1;openHub()}else{$('menu').hidden=false;showMenu('scMain')}$('restart').hidden=true}
 function startTest(list,single){
   closeLive();ced.hidden=true;TEST=true;CHUNKS_ACTIVE=list.map(normCh);CHUNK_SINGLE=!!single;liveSingle=!!single;liveSeed=(Math.random()*1e9)|0;
   state='menu';forcedSeed=liveSeed;start();forcedSeed=null;$('testE').hidden=false;$('notes').textContent='MODO PRUEBA';$('testX').hidden=false;$('testF').hidden=nF<2;
