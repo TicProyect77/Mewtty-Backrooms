@@ -1803,7 +1803,7 @@ function profLogout(){PROF.offs.forEach(f=>f());PROF.offs=[];PROF.u='';PROF.admi
 setTimeout(profUI,0);
 /* /Mewtty2: menú flotante para obtener MewCoins o dárselas a otro jugador por su @ (Firebase solo lo permite a los administradores) */
 function m2Msg(t){$('m2Msg').textContent=t}
-function openM2(){$('m2').hidden=false;m2Msg(NET.user?(PROF.admin?'Modo administrador.':'Tu cuenta no está en "admins" de Firebase: no podrás dar ni obtener.'):'Sin cuenta: las monedas son solo de este navegador.');profUI()}
+function openM2(){$('m2').hidden=false;m2Msg(NET.user?'Solo los administradores pueden dar u obtener.':'Sin cuenta: las monedas son solo de este navegador.');profUI()}
 $('m2x').onclick=()=>{$('m2').hidden=true};
 const m2Amt=()=>{const n=Math.floor(+$('m2amt').value);if(!(n>0&&n<=1e6))throw new Error('Cantidad entre 1 y 1.000.000.');return n};
 async function addCoins(uid,n){const F=NET.F;const r=await F.runTransaction(F.ref(F.db,'users/'+uid+'/coins'),v=>(+v||0)+n);if(!r.committed)throw new Error('No se guardó.')}
