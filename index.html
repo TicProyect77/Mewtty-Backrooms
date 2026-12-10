@@ -72,7 +72,7 @@ body.mobile .credits{font-size:13px}
 .pick.big{font-size:26px;min-height:52px;padding:8px 22px}
 .fsmini{position:fixed;right:14px;top:12px;z-index:5;min-height:40px;padding:4px 12px;font-size:24px}
 button.small{font-size:20px;min-height:40px;padding:4px 14px}
-#cfg{z-index:20;background:rgba(18,15,6,.97)}
+#cfg{z-index:32;background:rgba(18,15,6,.97)}
 .cfgcard{width:min(980px,100%)}
 .cfghead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cfghead h2{margin:0;font:400 44px/1 VT323,monospace;color:var(--y)}
@@ -114,6 +114,7 @@ body.mobile .keys{font-size:13px}
 #loadScr .lbox{z-index:1}
 /* fundido a negro (después de las cargas y entre planos de cámara) */
 #cine{position:fixed;inset:0;background:#000;pointer-events:none;z-index:29;opacity:0}
+#fade{position:fixed;inset:0;background:#000;pointer-events:none;z-index:80;opacity:0}
 /* menú principal nuevo (con cuenta) */
 #hub{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:VT323,monospace;color:var(--ink)}
 #hub[hidden]{display:none}
@@ -270,7 +271,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 </div>
 <div id="joy"><i></i></div>
 
-<div id="cine"></div>
+<div id="cine"></div><div id="fade"></div>
 <div id="hub" hidden>
   <button id="hubUser" aria-label="Perfil"><img id="hubUserIc" alt=""><span id="hubUserN">Perfil</span></button><div id="hubTitle">MEWTTY BACKROOMS</div>
   <div id="hubTop"><button class="sq" id="hubCfg" title="Configuración" aria-label="Configuración">⚙</button><button class="sq" id="hubFs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
@@ -1692,14 +1693,16 @@ function openHub(){HUB.on=true;HUB.entered=true;$('menu').hidden=true;$('hub').h
   if(MS.mode!=='hub'){MS.mode='hub';HUB.shot=-1;HUB.t0=0}}
 function closeHub(){HUB.on=false;$('hub').hidden=true}
 function enterGame(){ // después de tener cuenta
-  closeHub();cineFade(()=>openHub())}
-function cineFade(fn,ms=650){const c=$('cine');c.style.transition='opacity '+ms+'ms';c.style.opacity=1;setTimeout(()=>{fn&&fn();c.style.opacity=0},ms)}
+  cineFade(()=>{$('menu').hidden=true;openHub()})}
+let fading=false;
+function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('fade');c.style.transition='opacity '+ms+'ms ease';c.style.opacity=1;
+  setTimeout(()=>{try{fn&&fn()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0;setTimeout(()=>{fading=false},ms+30)}))}},ms+60)}
 $('play').onclick=()=>{if(state==='pause'){start();return}
   if(NET.user||HUB.guest){enterGame();return}
   showMenu('scLogin');const ok=NET.available;$('gLogin').hidden=!ok;$('gGuest').hidden=ok;
   $('loginMsg').textContent=ok?'Crea tu cuenta o inicia sesión con Google (Gmail) para entrar.':'Las cuentas solo funcionan en la página del juego en internet. Aquí puedes entrar como invitado (sin modo en línea).'};
 $('gGuest').onclick=()=>{HUB.guest=true;enterGame()};
-$('hubPlay').onclick=()=>{closeHub();$('menu').hidden=false;showMenu('scMode')};
+$('hubPlay').onclick=()=>cineFade(()=>{closeHub();$('menu').hidden=false;showMenu('scMode')});
 $('hubCfg').onclick=()=>openCfg();$('hubFs').onclick=toggleFS;
 for(const id of ['coinPlus','hubShop','hubCust','hubClass'])$(id).onclick=()=>hubToast('Próximamente');
 /* ---------- Perfil (menú aparte, sin fondo 3D): @usuario único, icono público, jugadores, amigos y quién está en línea ---------- */
@@ -1763,8 +1766,8 @@ async function keyTry(){const v=$('pKeyIn').value.trim();if(!v)return;$('pKeyMsg
     ok=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')==='3603f7904ccb1b9c6bff3685014d26cdadbb3998533bbc166747e861e534c4d8'}catch(e){}}
   if(!ok){$('pKeyMsg').textContent='Clave incorrecta.';return}
   PROF.greenOK=true;localStorage.profGreen='1';$('pKey').hidden=true;await profSetIcon('green')}
-$('hubUser').onclick=openProf;
-$('pCopy').onclick=()=>{try{navigator.clipboard.writeText(NET.user.id);pMsg('ID copiado.')}catch(e){pMsg(NET.user.id)}};$('pClose').onclick=closeProf;
+$('hubUser').onclick=()=>cineFade(openProf,400);
+$('pCopy').onclick=()=>{try{navigator.clipboard.writeText(NET.user.id);pMsg('ID copiado.')}catch(e){pMsg(NET.user.id)}};$('pClose').onclick=()=>cineFade(closeProf,400);
 $('pKeyOk').onclick=keyTry;$('pKeyNo').onclick=()=>{$('pKey').hidden=true};
 $('pKeyIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')keyTry()});
 for(const id of ['pUserIn','pNameIn','pSearch','m2amt','m2to'])$(id).addEventListener('keydown',e=>e.stopPropagation());
@@ -1842,7 +1845,7 @@ function hubCam(dt){const now=performance.now()/1000;
   const [D,f]=SHOTS[HUB.shot],t=now-HUB.t0,k=t/D,e=k*k*(3-2*k),[a,d,y,ly]=f(e),cx=MS.ox+5,cz=MS.oy+7;
   camera.position.set(cx+Math.sin(a)*d,y,cz-Math.cos(a)*d);MV.c.set(cx,ly,cz);camera.lookAt(MV.c);
   // fundido al empezar y al terminar cada plano
-  const fo=Math.max(0,1-t/0.9,1-(D-t)/0.9);$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3);
+  const fo=Math.max(0,1-t/0.9,1-(D-t)/0.9);if(!fading&&HUB.on&&$('cfg').hidden&&$('prof').hidden){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}
 }
 function newGame(){
   flReset();P.alive=true;P.escaped=false;
@@ -1874,7 +1877,7 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();$(
 // pantalla de carga de 10 s antes de jugar (pedido de Mewtty), con porcentaje
 const LOAD_TXT=['Entrando al Nivel Amarillo…','Encendiendo los fluorescentes…','Escondiendo las notas…','Despertando a Clark…','Cuidado con los pasos…'];
 let loadingOn=false;
-function fromBlack(ms){const c=$('cine');c.style.transition='none';c.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0}))}
+function fromBlack(ms){const c=$('fade');fading=true;c.style.transition='none';c.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0;setTimeout(()=>{fading=false},ms+30)}))}
 // pantalla completa automática: el navegador solo la permite tras un toque o una tecla, así que se pide con el primer toque
 {const goFS=()=>{removeEventListener('pointerdown',goFS,true);removeEventListener('keydown',goFS,true);const d=document,el=d.documentElement;
    if(d.fullscreenElement||d.webkitFullscreenElement)return;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
@@ -1893,7 +1896,7 @@ $('start').onclick=()=>loadingThen(start);
 $('fs').onclick=toggleFS;$('fs2').onclick=toggleFS;
 // menú por pasos: JUGAR → elegir personaje → COMENZAR; en pausa JUGAR continúa
 function showMenu(id){['scMain','scMode','scLogin','scLobby','scRoom','scChar'].forEach(k=>$(k).hidden=k!==id)}
-$('back0').onclick=()=>{if(HUB.entered)openHub();else showMenu('scMain')};
+$('back0').onclick=()=>{if(HUB.entered)cineFade(()=>openHub());else showMenu('scMain')};
 $('mSolo').onclick=()=>showMenu('scChar');
 $('back1').onclick=()=>showMenu('scMode');
 /* ---------- En línea: cuentas y salas ----------
@@ -2079,10 +2082,10 @@ $('rStart').onclick=async()=>{await NET.startGame()};
 let cfgFromGame=false;
 function openCfg(){
   if(state==='play'){cfgFromGame=true;state='pause';if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}if(AC)AC.suspend()}
-  closeChat();menuWas=!$('menu').hidden;$('menu').hidden=true;$('cfg').hidden=false;
+  closeChat();menuWas=!$('menu').hidden;$('menu').hidden=true;hubWas=HUB.on&&!$('hub').hidden;$('hub').hidden=true;$('cfg').hidden=false;
 }
-let menuWas=false;
-function closeCfg(){$('cfg').hidden=true;if(menuWas){menuWas=false;$('menu').hidden=false}if(cfgFromGame){cfgFromGame=false;start()}}
+let menuWas=false,hubWas=false;
+function closeCfg(){$('cfg').hidden=true;if(menuWas){menuWas=false;$('menu').hidden=false}if(hubWas){hubWas=false;if(HUB.on&&$('prof').hidden)$('hub').hidden=false}if(cfgFromGame){cfgFromGame=false;start()}}
 $('cfgBtn').onclick=openCfg;
 // chat flotante en la partida (no pausa): mueve el mismo chat del menú de configuración
 function openChat(){if(!$('chatPanel').hidden){closeChat();return}$('chatSlot').appendChild($('chatWrap'));$('chatPanel').hidden=false;
@@ -2105,7 +2108,7 @@ let pendingAdj=false;
 function chatLine(html,cls){const p=document.createElement('p');p.className=cls;p.innerHTML=html;const l=$('chatLog');l.appendChild(p);l.scrollTop=l.scrollHeight}
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chatSys(t){chatLine(esc(t),'sys')}
-chatSys('Entra en línea (JUGAR → EN LÍNEA) para hablar con otros jugadores. Escribe /ayuda para ver los comandos.');
+chatSys('Entra en línea (JUGAR → MULTIJUGADOR) para hablar con otros jugadores. Escribe /ayuda para ver los comandos.');
 /* chat en línea: general ('_lobby') fuera de las salas y uno propio dentro de cada sala */
 let chatCh=null,chatOff=null;
 function chatJoin(ch){
