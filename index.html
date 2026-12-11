@@ -51,7 +51,22 @@ button:disabled{opacity:.55;cursor:wait}
 .rd{position:absolute;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(0,0,0,.45);color:var(--ink);outline:2px solid rgba(243,236,200,.5);touch-action:none}
 .rd span{font:12px/1 VT323,monospace;letter-spacing:1px}
 .rd.cd{opacity:.4}.rd.on{background:rgba(232,212,122,.85);color:#1a1606}
-#bFl{right:0;bottom:0;width:90px;height:90px}#bCr{right:100px;bottom:0}#bWh{right:6px;bottom:100px}#bCam{right:96px;bottom:88px;width:64px;height:64px}
+#bFl{right:0;bottom:0;width:90px;height:90px}#bPh{right:186px;bottom:0;width:70px;height:70px}#bShot{right:186px;bottom:82px;width:70px;height:70px;background:rgba(240,240,255,.85);color:#111}#bShot[hidden]{display:none}
+#phFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+/* editor de admins */
+#adm{position:fixed;top:0;right:0;bottom:0;width:min(370px,50vw);z-index:58;background:rgba(12,10,4,.93);border-left:1px solid rgba(232,212,122,.5);color:var(--ink);font:18px/1.15 VT323,monospace;display:flex;flex-direction:column}
+#adm[hidden]{display:none}#adm.min{width:auto;bottom:auto;border-bottom:1px solid rgba(232,212,122,.5)}#adm.min .abody,#adm.min .atabs{display:none}
+#adm .ahd{display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(232,212,122,.14)}#adm .ahd b{flex:1;font-weight:400;letter-spacing:.08em;color:var(--y);font-size:20px}
+#adm .atabs{display:flex;gap:4px;padding:6px 8px 0}#adm .abody{flex:1;overflow:auto;padding:8px;display:grid;gap:8px;align-content:start}
+#adm .ab{font:17px/1 VT323,monospace;min-height:32px;padding:3px 8px;letter-spacing:.04em;background:rgba(255,255,255,.07);color:var(--ink);outline:1px solid rgba(243,236,200,.3)}
+#adm .ab.on{background:var(--y);color:#1a1606}#adm .ab.go{background:var(--y);color:#1a1606}#adm .ab.x{min-width:32px;padding:0}
+#adm .ag{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#adm h4{margin:4px 0 0;font:400 16px VT323,monospace;letter-spacing:.1em;color:var(--y);opacity:.85}
+#adm input,#adm textarea{font:18px VT323,monospace;background:#0c0a04;color:var(--ink);border:1px solid rgba(243,236,200,.35);padding:3px 6px;min-width:0}#adm input[type=number]{width:70px}
+#adm textarea{width:100%;height:110px;font-size:14px}#adm .ah{margin:0;font-size:15px;opacity:.7}#adm .ak{display:inline-flex;gap:2px}
+#admMsg{min-height:18px;color:var(--y);font-size:16px}#admPT{font-size:16px;opacity:.8}
+#admMvPad{position:fixed;left:12px;bottom:12px;z-index:57;display:grid;grid-template-columns:repeat(3,54px);gap:6px}#admMvPad[hidden]{display:none}
+#admMvPad button{height:54px;min-height:0;padding:0;font:22px/1 system-ui,sans-serif;background:rgba(0,0,0,.55);color:var(--ink);outline:1px solid rgba(243,236,200,.45);border-radius:8px;touch-action:none}
+body.mobile #adm{font-size:16px}body.mobile #adm .ab{min-height:30px;font-size:15px}#bCr{right:100px;bottom:0}#bWh{right:6px;bottom:100px}#bCam{right:96px;bottom:88px;width:64px;height:64px}
 #chatPanel{position:fixed;left:50%;top:62px;transform:translateX(-50%);width:min(460px,92vw);z-index:25;background:rgba(10,9,4,.9);border:1px solid rgba(243,236,200,.4);padding:8px 10px;display:grid;gap:6px}
 #chatPanel[hidden]{display:none}
 #chatPanel .chd{display:flex;justify-content:space-between;align-items:center;font:400 20px/1 VT323,monospace;letter-spacing:2px}
@@ -265,13 +280,56 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
   <div id="tl"><div id="notes">NOTAS 0/6</div><div id="stam"><i></i></div></div>
   <div id="tr"><div id="rec">● REC</div><div id="time">00:00:00</div></div>
   <div id="topc"><button id="bAdj" class="sq" title="Configuración" aria-label="Configuración">⚙</button><button id="bChat" class="sq" title="Chat" aria-label="Chat">💬</button><button id="bFs" class="sq" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
-  <div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button></div>
+  <div id="rb"><button id="bFl" class="rd" aria-label="Linterna"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="10" height="6" rx="1"/><path d="M13 8l4-2v12l-4-2z"/><path d="M19 9l2-1M19 12h2.5M19 15l2 1"/></svg><span>LINTERNA</span></button><button id="bCam" class="rd" aria-label="Cámara"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>CÁMARA</span></button><button id="bWh" class="rd" aria-label="Silbar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>SILBAR</span></button><button id="bCr" class="rd" aria-label="Agacharse"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg><span>AGACHAR</span></button><button id="bPh" class="rd" aria-label="Cámara de fotos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>FOTOS</span></button><button id="bShot" class="rd" aria-label="Sacar foto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span>DISPARAR</span></button></div>
   <div id="dot"></div>
   <div id="msg"></div>
 </div>
 <div id="joy"><i></i></div>
 
-<div id="cine"></div><div id="xfade"></div>
+<div id="cine"></div><div id="xfade"></div><div id="phFlash"></div>
+<div id="adm" hidden>
+  <div class="ahd"><b>EDITOR (ADMIN)</b><button class="ab" id="admFree">🎥 CÁMARA LIBRE</button><button class="ab x" id="admMin" title="Minimizar" aria-label="Minimizar">▁</button><button class="ab x" id="admClose" aria-label="Cerrar">✕</button></div>
+  <div class="atabs"><button class="ab on" id="admTO">OBJETOS Y ANIMACIONES</button><button class="ab" id="admTM">CÁMARA DEL MENÚ</button></div>
+  <div class="abody">
+    <div id="admObj">
+      <div id="admObjGo" hidden><p class="ah">Para editar los objetos en la mano hay que estar en el nivel.</p><button class="ab go" id="admObjGo2">ENTRAR AL NIVEL Y EDITAR</button></div>
+      <div id="admObjBody" style="display:grid;gap:7px">
+        <h4>POSE DE PARTIDA</h4>
+        <div class="ag"><button class="ab" data-base="abajo">MANOS ABAJO</button><button class="ab" data-base="linterna">LINTERNA EN ALTO</button><button class="ab" data-base="camara">CÁMARA EN MANO</button></div>
+        <h4>QUÉ MOVER</h4>
+        <div class="ag"><button class="ab" data-sel="fl">LINTERNA</button><button class="ab" data-sel="ph">CÁMARA</button><button class="ab" data-sel="bd">BRAZO DER.</button><button class="ab" data-sel="bi">BRAZO IZQ.</button></div>
+        <div class="ag"><button class="ab on" data-gm="translate">✥ MOVER</button><button class="ab" data-gm="rotate">⟳ ROTAR</button><button class="ab" id="admSpace">EJES: OBJETO</button></div>
+        <h4>ANIMACIÓN</h4>
+        <div class="ag">Nombre <input id="admName" maxlength="40" style="flex:1"></div>
+        <div class="ag">Segundo <input id="admT" type="number" step="0.05" min="0" value="0"><button class="ab go" id="admKey">+ FOTOGRAMA</button></div>
+        <div class="ag" id="admKeys"></div>
+        <div class="ag"><button class="ab" id="admPlay">▶ REPRODUCIR</button><button class="ab" id="admStop">⏹</button><label><input type="checkbox" id="admLoop"> repetir</label><span id="admPT"></span><button class="ab" id="admClear">BORRAR TODO</button></div>
+        <h4>CÁMARA DE FOTOS EN EL JUEGO</h4>
+        <div class="ag"><button class="ab" id="admPose">USAR ESTA POSE</button><button class="ab" id="admPoseX">QUITAR</button></div><p class="ah" id="admPoseInfo"></p>
+        <div class="ag"><button class="ab go" id="admCopy">📋 COPIAR</button><button class="ab" id="admPasteT">PEGAR</button></div>
+      </div>
+    </div>
+    <div id="admMenu" hidden>
+      <div id="admMenuGo" hidden><p class="ah">La cámara del menú se edita desde el menú principal.</p><button class="ab" id="admMenuGo2">¿CÓMO?</button></div>
+      <div id="admMenuBody" style="display:grid;gap:7px">
+        <p class="ah">Muévete con la cámara libre (WASD, Q/E bajar y subir, arrastra para mirar). Verde = inicio, rojo = fin; las esferas son adónde mira.</p>
+        <div class="ag" id="admShots"></div>
+        <div class="ag"><button class="ab" id="admNew">+ PLANO</button><button class="ab" id="admDel">✕ BORRAR PLANO</button>Segundos <input id="admDur" type="number" min="1" max="30" step="0.5"></div>
+        <h4>MARCAR CON LA CÁMARA LIBRE</h4>
+        <div class="ag"><button class="ab go" id="admA">INICIO = AQUÍ</button><button class="ab go" id="admB">FIN = AQUÍ</button></div>
+        <h4>MOVER CON EL PIVOTE</h4>
+        <div class="ag"><button class="ab" data-sel="ca">CÁM. INICIO</button><button class="ab" data-sel="la">MIRA INICIO</button><button class="ab" data-sel="cb">CÁM. FIN</button><button class="ab" data-sel="lb">MIRA FIN</button></div>
+        <div class="ag"><button class="ab" id="admVA">VER DESDE INICIO</button><button class="ab" id="admVB">VER DESDE FIN</button></div>
+        <div class="ag"><button class="ab" id="admMP">▶ PROBAR PLANO</button><button class="ab" id="admMPA">▶ PROBAR TODOS</button><button class="ab" id="admMStop">⏹</button></div>
+        <div class="ag"><button class="ab go" id="admUse">USAR EN EL MENÚ</button><button class="ab" id="admReset">ORIGINALES</button></div>
+        <div class="ag"><button class="ab go" id="admMCopy">📋 COPIAR</button><button class="ab" id="admMPaste">PEGAR</button></div>
+      </div>
+    </div>
+    <div id="admPasteBox" hidden><textarea id="admPaste" placeholder="Pega aquí lo que copiaste"></textarea><button class="ab go" id="admPasteOk">CARGAR</button></div>
+    <div id="admMsg"></div>
+  </div>
+</div>
+<div id="admMvPad" hidden><span></span><button data-mv="f" aria-label="Adelante">▲</button><button data-mv="u" aria-label="Subir">⇧</button><button data-mv="l" aria-label="Izquierda">◀</button><button data-mv="b" aria-label="Atrás">▼</button><button data-mv="r" aria-label="Derecha">▶</button><span></span><span></span><button data-mv="d" aria-label="Bajar">⇩</button></div>
 <div id="hub" hidden>
   <button id="hubUser" aria-label="Perfil"><img id="hubUserIc" alt=""><span id="hubUserN">Perfil</span></button><div id="hubTitle">MEWTTY BACKROOMS</div>
   <div id="hubTop"><button class="sq" id="hubCfg" title="Configuración" aria-label="Configuración">⚙</button><button class="sq" id="hubFs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
@@ -1428,8 +1486,8 @@ async function loadFlashlight(){
     FL.model=root;root.visible=false;scene.add(root);
   }catch(e){console.warn('linterna',e);window.__flErr=String(e&&e.message||e)}
 }
-function flReset(){$('bFl')&&$('bFl').classList.remove('on');Object.assign(FL,{on:false,lightOn:false,mode:null,t:0,wR:0,aR:0,bR:0,wL:0,push:0,spark:0});FL.spot.intensity=0;FL.hot.intensity=0;if(FL.model)FL.model.visible=false}
-function flToggle(){if(state!=='play'||FL.mode||!FL.model||E.state==='caught')return;FL.mode=FL.on?'off':'on';FL.t=0;$('bFl').classList.toggle('on',FL.mode==='on')}
+function flReset(){$('bFl')&&$('bFl').classList.remove('on');if(typeof PHC!=='undefined'){PHC.w=0;PHC.want=false;PHC.queue=false;PHC.flash=0;if(PHC.model)PHC.model.visible=false}FL.queue=false;Object.assign(FL,{on:false,lightOn:false,mode:null,t:0,wR:0,aR:0,bR:0,wL:0,push:0,spark:0});FL.spot.intensity=0;FL.hot.intensity=0;if(FL.model)FL.model.visible=false}
+function flToggle(){if(state!=='play'||FL.mode||!FL.model||E.state==='caught')return;if(PHC.want||PHC.w>0.02){PHC.want=false;FL.queue=true;return}FL.mode=FL.on?'off':'on';FL.t=0;$('bFl').classList.toggle('on',FL.mode==='on')}
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const _q=new THREE.Quaternion(),_e=new THREE.Euler(0,0,0,'YXZ'),_v=new THREE.Vector3(),_w=new THREE.Vector3(),_f=new THREE.Vector3(),_u=new THREE.Vector3(),_r=new THREE.Vector3();
 // orienta un brazo (pivote en el hombro) hacia un punto del mundo, mezclando con la pose de la animación
@@ -1526,6 +1584,98 @@ function updateFlashlight(dt,eye,vy){
   if(FL.glow)FL.glow.material.opacity=Math.min(1,I/46)*0.7;
 }
 
+/* ---------- Cámara de fotos (tecla 2 o botón FOTOS; clic o botón DISPARAR saca la foto) ----------
+   Se sostiene con las dos manos delante del pecho. No se puede llevar a la vez que la linterna:
+   si una está en la mano, primero se guarda y después sale la otra. */
+const PHC={model:null,w:0,want:false,cd:0,flash:0,kick:0,queue:false,lens:new THREE.Vector3()};
+function buildPhotoCam(){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const M=(c,r=0.55,m=0.2,e)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...(e?{emissive:e,emissiveIntensity:0.6}:{})});
+  const body=M(0x1d1d1f,0.6,0.15),trim=M(0x8a8a8e,0.35,0.7),glass=M(0x0c1420,0.08,0.4,0x0a1830),grip=M(0x0e0e0f,0.9,0);
+  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);inner.add(o);return o};
+  const cyl=(r1,r2,l,m,x,y,z,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,l,seg),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);inner.add(o);return o};
+  box(0.13,0.078,0.046,body,0,0,0);                       // cuerpo
+  box(0.032,0.082,0.058,grip,0.05,-0.001,-0.004);         // empuñadura (derecha)
+  box(0.13,0.006,0.047,trim,0,0.041,0);                   // borde metálico de arriba
+  box(0.036,0.02,0.03,body,-0.03,0.05,0.004);             // visor
+  box(0.016,0.012,0.004,glass,-0.03,0.05,0.021);          // ocular (atrás)
+  box(0.026,0.014,0.004,M(0xeeeeff,0.2,0,0x777788),-0.042,0.026,-0.025); // flash (adelante)
+  cyl(0.0075,0.0075,0.008,trim,0.048,0.046,0.004).rotation.x=0;          // disparador
+  cyl(0.027,0.029,0.03,body,0.004,-0.002,-0.036);         // objetivo
+  cyl(0.029,0.029,0.008,trim,0.004,-0.002,-0.045);        // anillo
+  cyl(0.02,0.02,0.004,glass,0.004,-0.002,-0.05);          // cristal
+  box(0.07,0.045,0.002,M(0x10161c,0.15,0.1,0x0b1d2b),0.004,0,0.0235); // pantalla (atrás)
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false}});
+  g.visible=false;scene.add(g);PHC.model=g;
+}
+buildPhotoCam();
+function phToggle(){if(state!=='play'||E.state==='caught')return;
+  if(PHC.want){PHC.want=false;return}
+  if(FL.on||FL.mode||FL.wR>0.02){PHC.queue=true;if(FL.on&&!FL.mode)flToggle();return}
+  PHC.want=true;sfxClick()}
+function phShoot(){if(state!=='play'||PHC.w<0.95||PHC.cd>0)return;PHC.cd=1.4;PHC.flash=1;PHC.kick=1;sfxShutter();
+  const f=$('phFlash');f.style.transition='none';f.style.opacity=0.85;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .45s ease-out';f.style.opacity=0}))}
+function sfxShutter(){if(!AC)return;const t=AC.currentTime;
+  for(const [dt,f,v] of [[0,4200,0.4],[0.06,2600,0.3]]){const n=AC.createBufferSource();n.buffer=noiseBuf(0.05);const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=3;n.connect(bp);env(bp,t+dt,v,0.04);n.start(t+dt)}
+  const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(2400,t+0.1);o.frequency.exponentialRampToValueAtTime(5200,t+0.9);env(o,t+0.1,0.025,0.8);o.start(t+0.1);o.stop(t+1)}
+// pose de la cámara guardada desde el editor de admins (si no hay, las manos se colocan solas)
+let CAM_POSE=null;try{CAM_POSE=JSON.parse(localStorage.getItem('camPose')||'null')}catch(e){}
+const eyeQ=new THREE.Quaternion();
+function eyeBasis(eyeY){_e.set(P.pitch,P.yaw,0);eyeQ.setFromEuler(_e);return {o:new THREE.Vector3(P.x,eyeY,P.z),q:eyeQ.clone()}}
+// coloca un objeto con una pose guardada en "espacio de los ojos" (p en m: x derecha, y arriba, z atrás; q relativo a la vista)
+function applyEyePose(obj,pose,B,w=1){if(!pose)return;
+  const wp=new THREE.Vector3(...pose.p).applyQuaternion(B.q).add(B.o),wq=B.q.clone().multiply(new THREE.Quaternion(...pose.q));
+  obj.parent.updateMatrixWorld(true);
+  const lp=obj.parent.worldToLocal(wp.clone()),lq=obj.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq);
+  obj.position.lerp(lp,w);obj.quaternion.slerp(lq,w)}
+function readEyePose(obj,B){obj.updateMatrixWorld(true);const wp=obj.getWorldPosition(new THREE.Vector3()),wq=obj.getWorldQuaternion(new THREE.Quaternion());
+  const qi=B.q.clone().invert();return {p:wp.sub(B.o).applyQuaternion(qi).toArray().map(v=>+v.toFixed(4)),q:qi.multiply(wq).toArray().map(v=>+v.toFixed(5))}}
+function updatePhotoCam(dt,eye,vy){
+  const c=AV.cur;
+  PHC.cd=Math.max(0,PHC.cd-dt);
+  if(!PHC.want&&PHC.queue===false&&FL.queue&&PHC.w<0.02){FL.queue=false;flToggle()}
+  if(PHC.queue&&!FL.on&&!FL.mode&&FL.wR<0.02){PHC.queue=false;PHC.want=true;sfxClick()}
+  PHC.w+=((PHC.want?1:0)-PHC.w)*Math.min(1,dt*7);if(!PHC.want&&PHC.w<0.01)PHC.w=0;if(PHC.want&&PHC.w>0.995)PHC.w=1;
+  $('bPh')&&$('bPh').classList.toggle('on',PHC.want);$('bShot')&&($('bShot').hidden=!(PHC.want&&state==='play'));
+  // flash: luz fuerte un instante desde el objetivo
+  PHC.flash=Math.max(0,PHC.flash-dt*7);PHC.kick=Math.max(0,PHC.kick-dt*5);
+  if(!PHC.model||!c){return}
+  const show=PHC.w>0.02;PHC.model.visible=show;
+  if(!show)return;
+  const B=eyeBasis(eye+vy),fp=view3?0:1,k=PHC.w*PHC.w*(3-2*PHC.w);
+  const cam=(x,y,z)=>B.o.clone().add(new THREE.Vector3(x,y,-z).applyQuaternion(B.q));
+  AV.g.updateMatrixWorld(true);
+  const sway=Math.sin(elapsed*1.1)*0.003,mv=(AV.w||0)*fp,ph=AV.phase||0;
+  const bob=[Math.sin(ph)*0.006*mv,-Math.abs(Math.cos(ph))*0.01*mv,0];
+  if(CAM_POSE&&fp){
+    // pose del editor: se sube desde abajo
+    const lo={p:[CAM_POSE.cam.p[0],CAM_POSE.cam.p[1]-0.45,CAM_POSE.cam.p[2]],q:CAM_POSE.cam.q};
+    const pp={p:lo.p.map((v,i)=>v+(CAM_POSE.cam.p[i]+bob[i]+(i===1?sway-PHC.kick*0.01:0)-v)*k),q:CAM_POSE.cam.q};
+    PHC.model.position.copy(new THREE.Vector3(...pp.p).applyQuaternion(B.q).add(B.o));PHC.model.quaternion.copy(B.q.clone().multiply(new THREE.Quaternion(...pp.q)));
+    if(CAM_POSE.bd&&c.A[1])applyEyePose(c.A[1],CAM_POSE.bd,B,k);
+    if(CAM_POSE.bi&&c.A[0])applyEyePose(c.A[0],CAM_POSE.bi,B,k);
+  }else{
+    // pose automática: la cámara delante del pecho, un poco bajo la vista; las manos la toman por los lados
+    const hp=[0.0+bob[0],-0.15+sway+bob[1]-PHC.kick*0.01,0.3+PHC.kick*0.012],lp=[0.05,-0.55,0.25];
+    const at=lp.map((v,i)=>v+(hp[i]-v)*k);
+    PHC.model.position.copy(fp?cam(...at):cam(0.12,-0.05,0.45));
+    PHC.model.quaternion.copy(B.q);PHC.model.rotateX(-0.05+0.25*(1-k));
+    PHC.model.updateMatrixWorld(true);
+    const reach=c.armLen*c.sc*0.8*0.9;
+    const put=(pv,local,vs)=>{if(!pv)return;const base=pv.userData.base;pv.position.copy(base);pv.scale.setScalar(1-0.2*k*fp);
+      const target=PHC.model.localToWorld(new THREE.Vector3(...local));
+      if(fp){const vsh=cam(...vs),dir=target.clone().sub(vsh).normalize(),sw=target.clone().addScaledVector(dir,-reach);
+        const bw=c.P0.localToWorld(base.clone()).lerp(sw,k);pv.position.copy(c.P0.worldToLocal(bw));AV.g.updateMatrixWorld(true)}
+      aimArm(c,pv,target,k)};
+    put(c.A[1],[0.075,-0.012,0.006],[0.2,-0.45,0.12]);
+    put(c.A[0],[-0.072,-0.01,0.006],[-0.2,-0.45,0.12]);
+  }
+  PHC.model.updateMatrixWorld(true);PHC.model.localToWorld(PHC.lens.set(0.004,-0.002,-0.06));
+  // el flash usa los focos de la linterna (nunca están las dos en la mano a la vez)
+  if(PHC.flash>0){const fw=PHC.model.localToWorld(new THREE.Vector3(0.004,-0.002,-1));FL.spot.position.copy(PHC.lens);FL.hot.position.copy(PHC.lens);FL.spot.target.position.copy(fw).sub(PHC.lens).multiplyScalar(10).add(PHC.lens);FL.spot.target.updateMatrixWorld();
+    FL.spot.intensity=PHC.flash*220;FL.hot.intensity=PHC.flash*60}
+}
+
 let pick='mewtty';
 const CHAR_DATA={mewtty:'mewttyData',tsd:'tsdData',zyra:'zyraData'},CHAR_NAME={mewtty:'Mewtty',tsd:'Jvyn',zyra:'Zyra'};
 /* Ajuste de la vista en 1ª persona (panel ⚙ o tecla K): el jugador mueve brazo y linterna en vivo; se guarda en el navegador */
@@ -1540,7 +1690,7 @@ function animateAvatar(dist,dt,speed,firstPerson,cw=0,run=false,slide=false){
   const c=AV.cur;if(!c)return;
   c.head.forEach(o=>o.visible=!firstPerson);
   {const hide=firstPerson&&cw>=0.08;c.L.forEach(o=>o.visible=!hide);(c.rest||[]).forEach(o=>o.visible=!hide);
-   if(c.A[0])c.A[0].visible=!hide||FL.wL>0.02;if(c.A[1])c.A[1].visible=!hide||FL.wR>0.02}
+   if(c.A[0])c.A[0].visible=!hide||FL.wL>0.02||PHC.w>0.02;if(c.A[1])c.A[1].visible=!hide||FL.wR>0.02||PHC.w>0.02}
   AV.rw=(AV.rw||0)+((run?1:0)-(AV.rw||0))*Math.min(1,dt*6);
   const amp=(0.6+0.35*AV.rw)*(1-cw*0.5);
   // los pies avanzan exactamente lo que se desplaza el cuerpo: zancada = 2·pierna·sen(amplitud)
@@ -1604,16 +1754,16 @@ function sfxWhistle(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator
 /* ---------- Entrada ---------- */
 const keys={};let touchMove=null,touchLook=null,dragLook=false,hadLock=false;
 const cv=$('c');const fadeEl=document.createElement('div');fadeEl.id='fade';cv.after(fadeEl);
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(e.code==='KeyV')toggleView();if(e.code==='KeyF')whistle();if(e.code==='KeyL')flToggle()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')start()}if(e.repeat)return;if(e.code==='KeyV')toggleView();if(e.code==='KeyF')whistle();if(e.code==='KeyL'||e.code==='Digit1')flToggle();if(e.code==='Digit2')phToggle()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function look(dx,dy,s=0.0022){P.yaw-=dx*s;P.pitch=Math.max(view3?-1.0:-1.45,Math.min(view3?0.9:1.45,P.pitch-dy*s))}
 addEventListener('mousemove',e=>{if(state!=='play')return;if(document.pointerLockElement===cv||dragLook)look(e.movementX,e.movementY)});
-cv.addEventListener('mousedown',()=>{if(state!=='play')return;dragLook=true;if(document.pointerLockElement!==cv)lock()});
+cv.addEventListener('mousedown',()=>{if(state!=='play')return;if(PHC.want&&document.pointerLockElement===cv)phShoot();dragLook=true;if(document.pointerLockElement!==cv)lock()});
 addEventListener('mouseup',()=>{dragLook=false});
 function lock(){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===cv)hadLock=true;else if(hadLock&&state==='play'){hadLock=false;pause()}});
-cv.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(state!=='play')return;for(const t of e.changedTouches){
   if(t.clientX<innerWidth/2&&!touchMove){touchMove={id:t.identifier,ox:t.clientX,oy:t.clientY,dx:0,dy:0};const j=$('joy');j.style.display='block';j.style.left=(t.clientX-55)+'px';j.style.top=(t.clientY-55)+'px'}
   else if(!touchLook)touchLook={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
@@ -1838,12 +1988,13 @@ const HUB_FOV=46,SHOTS=[
   [8,k=>[-0.2,0.8,0.95-0.55*k,0.95-0.6*k]],                    // de la cabeza a las manos
   [9,k=>[0.55-1.1*k,1.05,0.55+0.55*k,0.5+0.5*k]]];             // girando y subiendo
 function hubCam(dt){const now=performance.now()/1000;
-  if(HUB.shot<0||now-HUB.t0>SHOTS[HUB.shot][0]){
-    if(!HUB.order.length){HUB.order=SHOTS.map((_,i)=>i).sort(()=>Math.random()-0.5);if(HUB.order[0]===HUB.shot)HUB.order.push(HUB.order.shift())}
+  const SH=HUB_CUSTOM||SHOTS;if(HUB.shot>=SH.length)HUB.shot=-1;
+  if(HUB.shot<0||now-HUB.t0>SH[HUB.shot][0]){
+    if(!HUB.order.length){HUB.order=SH.map((_,i)=>i).sort(()=>Math.random()-0.5);if(HUB.order[0]===HUB.shot)HUB.order.push(HUB.order.shift())}
     HUB.shot=HUB.order.shift();HUB.t0=now}
   if(camera.fov!==HUB_FOV){camera.fov=HUB_FOV;camera.updateProjectionMatrix()}
-  const [D,f]=SHOTS[HUB.shot],t=now-HUB.t0,k=t/D,e=k*k*(3-2*k),[a,d,y,ly]=f(e),cx=MS.ox+5,cz=MS.oy+7;
-  camera.position.set(cx+Math.sin(a)*d,y,cz-Math.cos(a)*d);MV.c.set(cx,ly,cz);camera.lookAt(MV.c);
+  const [D,f]=SH[HUB.shot],t=now-HUB.t0,k=t/D,e=k*k*(3-2*k),[a,d,y,ly,lx,lz]=f(e),cx=MS.ox+5,cz=MS.oy+7;
+  camera.position.set(cx+Math.sin(a)*d,y,cz-Math.cos(a)*d);MV.c.set(cx+(lx||0),ly,cz+(lz||0));camera.lookAt(MV.c);
   // fundido al empezar y al terminar cada plano
   const fo=Math.max(0,1-t/0.9,1-(D-t)/0.9);if(!fading&&HUB.on&&$('cfg').hidden&&$('prof').hidden){$('cine').style.transition='none';$('cine').style.opacity=Math.min(1,fo).toFixed(3)}
 }
@@ -2101,6 +2252,7 @@ const CMDS={
     if(state==='play'||cfgFromGame){closeCfg();closeChat();setTimeout(()=>window.__adjOpen&&window.__adjOpen(true),50);return}
     pendingAdj=true;chatSys('Se abrirá al entrar a la partida.')}},
   mewtty2:{d:'menú de MewCoins: obtener o dar a un @usuario',f:()=>openM2()},
+  mewtty3:{d:'editor de admins: objetos en mano, animaciones y cámara del menú',f:()=>openAdm()},
   chunks:{d:'abre el creador de chunks',f:()=>{closeCfg();closeChat();openEditor()}},
   ayuda:{d:'muestra los comandos',f:()=>chatSys('Comandos: '+Object.keys(CMDS).map(k=>'/'+k[0].toUpperCase()+k.slice(1)+' ('+CMDS[k].d+')').join(' · '))}
 };
@@ -2129,10 +2281,238 @@ $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn
 $('chatIn').addEventListener('keydown',e=>e.stopPropagation());$('chatIn').addEventListener('keyup',e=>e.stopPropagation());
 // en el móvil los botones reaccionan al tocar (pointerdown), así se pueden pulsar mientras mueves el joystick
 const tap=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});b.addEventListener('click',e=>e.preventDefault())};
-tap('bFs',toggleFS);tap('bCam',toggleView);tap('bWh',whistle);tap('bFl',()=>flToggle());
+tap('bFs',toggleFS);tap('bCam',toggleView);tap('bPh',phToggle);tap('bShot',phShoot);tap('bWh',whistle);tap('bFl',()=>flToggle());
 tap('bCr',()=>{P.crouchT=!P.crouchT;$('bCr').classList.toggle('on',P.crouchT)});
 $('restart').onclick=()=>{state='menu';start()};
 $('start').addEventListener('click',()=>{if(pendingAdj){pendingAdj=false;setTimeout(()=>window.__adjOpen&&window.__adjOpen(true),10900)}});
+/* ---------- Editor de admins (/Mewtty3) ----------
+   OBJETOS: congela la vista en 1ª persona y permite mover y rotar la linterna, la cámara y los brazos con un pivote
+   (flechas = mover, anillos = rotar), mirar desde una cámara libre y armar animaciones por fotogramas clave.
+   CÁMARA DEL MENÚ: planos del menú principal (desde dónde, hasta dónde y adónde mira cada uno).
+   Todo se puede COPIAR como texto para pasarlo y dejarlo fijo en el juego. */
+const ADMIN_UID='rBuEcXmFBGTw1KwwQsf1zY59fJ83';
+function isAdmin(){if(NET.user)return !!(PROF.admin||NET.user.id===ADMIN_UID);return !NET.available&&!/github\.io$/.test(location.hostname)}
+const ADM={on:false,tab:'obj',tc:null,dragging:false,sel:null,mode:'translate',space:'local',fc:false,FC:{pos:new THREE.Vector3(),yaw:0,pitch:0},
+  B:null,eye:null,base:'linterna',keys:[],play:null,mv:{},look:null,shots:null,shot:0,mplay:null,mg:null,mk:{},hubWas:false,menuWas:false,name:'sacar linterna 1'};
+const ADM_OBJ={fl:['LINTERNA',()=>FL.model],ph:['CÁMARA',()=>PHC.model],bd:['BRAZO DER.',()=>AV.cur&&AV.cur.A[1]],bi:['BRAZO IZQ.',()=>AV.cur&&AV.cur.A[0]]};
+const ADM_MK={ca:'CÁM. INICIO',la:'MIRA INICIO',cb:'CÁM. FIN',lb:'MIRA FIN'};
+try{const k=JSON.parse(localStorage.getItem('admAnim')||'null');if(k&&Array.isArray(k.keys)){ADM.keys=k.keys;ADM.name=k.name||ADM.name;ADM.base=k.base||ADM.base}}catch(e){}
+const admMsg=t=>{$('admMsg').textContent=t||''};
+async function admTC(){if(ADM.tc)return ADM.tc;
+  const m=await import('three/addons/controls/TransformControls.js');
+  const tc=new m.TransformControls(camera,renderer.domElement);tc.setSize(IS_MOBILE?1.15:0.85);tc.setSpace(ADM.space);tc.setMode(ADM.mode);
+  tc.addEventListener('dragging-changed',e=>{ADM.dragging=e.value;if(!e.value)admChanged()});
+  tc.addEventListener('objectChange',()=>{if(ADM.tab==='menu')admMkToShot()});
+  scene.add(tc);ADM.tc=tc;return tc}
+function admSelect(id){ADM.sel=id;const tc=ADM.tc;
+  document.querySelectorAll('#adm [data-sel]').forEach(b=>b.classList.toggle('on',b.dataset.sel===id));
+  if(!tc)return;let o=null;
+  if(ADM.tab==='obj'&&ADM_OBJ[id])o=ADM_OBJ[id][1]();else if(ADM.tab==='menu'&&ADM.mk[id])o=ADM.mk[id];
+  if(o){tc.attach(o);if(ADM.tab==='menu'&&id[0]==='l'){tc.setMode('translate')}else tc.setMode(ADM.mode)}else tc.detach()}
+/* abrir / cerrar */
+async function openAdm(){
+  if(!isAdmin()){chatSys('Este comando es solo para administradores.');return}
+  closeChat();if(!$('cfg').hidden)closeCfg();
+  ADM.on=true;$('adm').hidden=false;$('adm').classList.remove('min');
+  try{await admTC()}catch(e){admMsg('No se pudo cargar el pivote: '+e.message)}
+  if(state==='play'||state==='pause'){admTab('obj')}else admTab(state==='menu'&&MS.on?'menu':'obj')}
+function closeAdm(){
+  admStop();ADM.tc&&ADM.tc.detach();if(ADM.mg)ADM.mg.visible=false;
+  if(state==='edit'){if(AV.cur)AV.cur.head.forEach(o=>o.visible=false);ADM.fc=false;$('hud').hidden=false;state='pause';start()}
+  if(ADM.tab==='menu'&&state==='menu')admMenuLeave();
+  ADM.on=false;$('adm').hidden=true;$('admMvPad').hidden=true;keysMv(null)}
+function admTab(t){
+  if(ADM.tab==='menu'&&t!=='menu'&&state==='menu')admMenuLeave();
+  ADM.tab=t;$('admTO').classList.toggle('on',t==='obj');$('admTM').classList.toggle('on',t==='menu');
+  $('admObj').hidden=t!=='obj';$('admMenu').hidden=t!=='menu';
+  if(t==='obj'){
+    if(state==='play'||state==='pause')admEnterObj();
+    else{$('admObjBody').hidden=true;$('admObjGo').hidden=false;ADM.tc&&ADM.tc.detach()}}
+  else{
+    if(state==='menu'&&MS.on){$('admMenuBody').hidden=false;$('admMenuGo').hidden=true;admMenuEnter()}
+    else{$('admMenuBody').hidden=true;$('admMenuGo').hidden=false;ADM.tc&&ADM.tc.detach()}}
+  admUI()}
+/* ---- OBJETOS ---- */
+function admEnterObj(){
+  if(state!=='edit'){if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+    if(view3)toggleView();
+    if(state==='pause'){$('menu').hidden=true;$('cfg').hidden=true}
+    state='edit';$('hud').hidden=true;holder.visible=false;danger=0;vhs.uniforms.uDanger.value=0;$('redfx').style.opacity=0;
+    ADM.eye={pos:camera.position.clone(),rot:camera.rotation.clone()};
+    ADM.B={o:new THREE.Vector3(P.x,camera.position.y,P.z),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'))};
+    ADM.FC.pos.copy(camera.position);ADM.FC.yaw=P.yaw;ADM.FC.pitch=P.pitch;ADM.fc=false;
+    admBase(ADM.base)}
+  $('admObjBody').hidden=false;$('admObjGo').hidden=true;admSelect(ADM.sel&&ADM_OBJ[ADM.sel]?ADM.sel:'fl');admUI()}
+function admBase(b){ADM.base=b;admStop();
+  FL.mode=null;FL.queue=false;PHC.queue=false;FL.push=0;FL.spark=0;
+  if(b==='linterna'){FL.aR=FL.bR=1;FL.wL=0;FL.on=FL.lightOn=true;PHC.w=0;PHC.want=false}
+  else if(b==='camara'){FL.aR=FL.bR=FL.wL=0;FL.on=FL.lightOn=false;PHC.w=1;PHC.want=true}
+  else{FL.aR=FL.bR=FL.wL=0;FL.on=FL.lightOn=false;PHC.w=0;PHC.want=false}
+  $('bFl').classList.toggle('on',FL.on);
+  const eyeY=ADM.B.o.y;AV.g.rotation.y=P.yaw;
+  animateAvatar(0,0.016,0,true,0);updateFlashlight(0,eyeY,0);updatePhotoCam(0,eyeY,0);
+  if(AV.cur)AV.cur.head.forEach(o=>o.visible=ADM.fc);
+  document.querySelectorAll('#adm [data-base]').forEach(x=>x.classList.toggle('on',x.dataset.base===b));
+  admSelect(ADM.sel||'fl')}
+function admCapture(){const o={};for(const [id,[,g]] of Object.entries(ADM_OBJ)){const ob=g();if(ob)o[id]={...readEyePose(ob,ADM.B),v:ob.visible}}return o}
+function admApply(fr){for(const [id,[,g]] of Object.entries(ADM_OBJ)){const ob=g(),p=fr[id];if(!ob||!p)continue;applyEyePose(ob,p,ADM.B,1);if(id==='fl'||id==='ph')ob.visible=p.v}}
+function admAt(t){const K=ADM.keys;if(!K.length)return null;if(t<=K[0].t)return K[0].o;if(t>=K[K.length-1].t)return K[K.length-1].o;
+  let i=0;while(K[i+1].t<t)i++;const a=K[i],b=K[i+1],f=(t-a.t)/Math.max(1e-4,b.t-a.t),out={};
+  for(const id in a.o){const A=a.o[id],Bk=b.o[id];if(!Bk){out[id]=A;continue}
+    const q=new THREE.Quaternion(...A.q).slerp(new THREE.Quaternion(...Bk.q),f);
+    out[id]={p:A.p.map((v,j)=>v+(Bk.p[j]-v)*f),q:q.toArray(),v:f<0.5?A.v:Bk.v}}
+  return out}
+function admKeyAdd(){const t=Math.max(0,+$('admT').value||0),o=admCapture(),i=ADM.keys.findIndex(k=>Math.abs(k.t-t)<1e-3);
+  if(i>=0)ADM.keys[i].o=o;else ADM.keys.push({t,o});ADM.keys.sort((a,b)=>a.t-b.t);
+  const nx=ADM.keys.length?ADM.keys[ADM.keys.length-1].t+0.3:0.3;$('admT').value=(+nx.toFixed(2));admSave();admUI();admMsg(i>=0?'Fotograma de '+t+' s actualizado.':'Fotograma agregado en '+t+' s.')}
+function admSave(){localStorage.setItem('admAnim',JSON.stringify({name:ADM.name,base:ADM.base,keys:ADM.keys}))}
+function admPlay(){if(ADM.keys.length<2){admMsg('Agrega al menos 2 fotogramas.');return}ADM.play={t:0,end:ADM.keys[ADM.keys.length-1].t,loop:$('admLoop').checked};ADM.tc&&ADM.tc.detach()}
+function admStop(){if(ADM.play){ADM.play=null;admSelect(ADM.sel)}if(ADM.mplay){ADM.mplay=null;admSelect(ADM.sel)}}
+function admChanged(){if(ADM.tab==='menu')admMkToShot()}
+const r2=v=>+v.toFixed(1);
+function admReadable(o){const out={};for(const [id,p] of Object.entries(o)){const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...p.q),'YXZ');
+  out[ADM_OBJ[id][0].toLowerCase()]={pos_cm:[r2(p.p[0]*100),r2(p.p[1]*100),r2(-p.p[2]*100)],rot_grados:[r2(e.x*57.2958),r2(e.y*57.2958),r2(e.z*57.2958)],...(id==='fl'||id==='ph'?{visible:p.v}:{})}}return out}
+function admCopyText(){const now=admCapture();
+  return JSON.stringify({tipo:'animacion',nombre:ADM.name,pose_base:ADM.base,personaje:pick,
+    unidades:'pos_cm desde los ojos: x derecha, y arriba, z adelante; rot_grados (X,Y,Z orden YXZ) relativos a la vista',
+    pose_actual:admReadable(now),
+    fotogramas:ADM.keys.map(k=>({t:k.t,...admReadable(k.o)})),
+    crudo:{base:ADM.base,keys:ADM.keys}})}
+function copyText(t,okMsg){const done=()=>admMsg(okMsg);
+  try{navigator.clipboard.writeText(t).then(done,()=>{fallbackCopy(t);done()})}catch(e){fallbackCopy(t);done()}}
+function fallbackCopy(t){const ta=$('admPaste');ta.value=t;$('admPasteBox').hidden=false;ta.select();try{document.execCommand('copy')}catch(e){}}
+function admPaste(){try{const j=JSON.parse($('admPaste').value);
+    if(j.tipo==='camara_menu'&&Array.isArray(j.crudo)){ADM.shots=j.crudo;ADM.shot=0;admMkFromShot();admUI();admMsg('Planos cargados.');$('admPasteBox').hidden=true;return}
+    const c=j.crudo||j;if(!Array.isArray(c.keys))throw new Error('formato');
+    ADM.keys=c.keys;if(j.nombre)ADM.name=j.nombre;if(c.base&&state==='edit')admBase(c.base);admSave();admUI();admMsg('Animación cargada ('+ADM.keys.length+' fotogramas).');$('admPasteBox').hidden=true}
+  catch(e){admMsg('Ese texto no es una animación o cámara copiada de este editor.')}}
+/* ---- cámara libre (WASD, Q/E bajar/subir, arrastrar para mirar; en el celular, botones) ---- */
+function keysMv(k){ADM.mv={};if(k)ADM.mv[k]=1}
+function admFree(on){ADM.fc=on;if(AV.cur&&state==='edit')AV.cur.head.forEach(o=>o.visible=on);
+  if(on){if(ADM.tab==='obj'){ADM.FC.pos.copy(ADM.eye.pos)}else{ADM.FC.pos.copy(camera.position)}ADM.FC.yaw=camera.rotation.y;ADM.FC.pitch=camera.rotation.x}
+  admUI()}
+function admFly(dt){const F=ADM.FC,sp=(keys.ShiftLeft||keys.ShiftRight?2.4:0.9)*dt,m=ADM.mv;
+  const f=(keys.KeyW||m.f?1:0)-(keys.KeyS||m.b?1:0),s=(keys.KeyD||m.r?1:0)-(keys.KeyA||m.l?1:0),u=(keys.KeyE||m.u?1:0)-(keys.KeyQ||m.d?1:0);
+  const sy=Math.sin(F.yaw),cy=Math.cos(F.yaw),cp=Math.cos(F.pitch),spp=Math.sin(F.pitch);
+  F.pos.x+=(-sy*cp*f+cy*s)*sp;F.pos.z+=(-cy*cp*f-sy*s)*sp;F.pos.y+=(spp*f+u)*sp;
+  camera.position.copy(F.pos);camera.rotation.set(F.pitch,F.yaw,0,'YXZ')}
+cv.addEventListener('pointerdown',e=>{if(!ADM.on||ADM.play||ADM.mplay)return;if(state!=='edit'&&!(state==='menu'&&ADM.tab==='menu'))return;
+  ADM.look={id:e.pointerId,x:e.clientX,y:e.clientY,ok:true}});
+addEventListener('pointermove',e=>{const L=ADM.look;if(!L||L.id!==e.pointerId)return;
+  if(ADM.dragging||(ADM.tc&&ADM.tc.axis)){L.ok=false}
+  if(L.ok&&ADM.fc){const s=IS_MOBILE?0.006:0.004;ADM.FC.yaw-=(e.clientX-L.x)*s;ADM.FC.pitch=Math.max(-1.5,Math.min(1.5,ADM.FC.pitch-(e.clientY-L.y)*s))}
+  L.x=e.clientX;L.y=e.clientY});
+addEventListener('pointerup',e=>{if(ADM.look&&ADM.look.id===e.pointerId)ADM.look=null});
+addEventListener('contextmenu',e=>{if(ADM.on)e.preventDefault()});
+/* cada cuadro en modo editor */
+function admTick(dt){
+  if(ADM.play){const p=ADM.play;p.t+=dt;if(p.t>p.end+0.35){if(p.loop)p.t=0;else{admStop();admApply(ADM.keys[ADM.keys.length-1].o)}}
+    if(ADM.play){const fr=admAt(Math.min(p.t,p.end));fr&&admApply(fr);$('admPT').textContent=Math.min(p.t,p.end).toFixed(2)+' s'}}
+  if(ADM.fc)admFly(dt);else{camera.position.copy(ADM.eye.pos);camera.rotation.copy(ADM.eye.rot)}
+  // el haz sigue a la linterna mientras la mueves
+  if(FL.model&&FL.model.visible&&FL.lightOn){FL.model.updateMatrixWorld(true);FL.model.localToWorld(FL.lens.set(0,0,-FL.len/2-0.015));
+    const fw=FL.model.localToWorld(new THREE.Vector3(0,0,-FL.len/2-1));FL.spot.position.copy(FL.lens);FL.hot.position.copy(FL.lens);
+    FL.spot.target.position.copy(fw).sub(FL.lens).multiplyScalar(10).add(FL.lens);FL.spot.target.updateMatrixWorld();FL.spot.intensity=27.6;FL.hot.intensity=41.4;if(FL.glow)FL.glow.material.opacity=0.7}
+  else{FL.spot.intensity=0;FL.hot.intensity=0}
+  if(ADM.tc)ADM.tc.camera=camera}
+/* ---- CÁMARA DEL MENÚ ---- */
+const shotFromF=([D,f])=>{const P=k=>{const [a,d,y,ly,lx,lz]=f(k);return {p:[+(Math.sin(a)*d).toFixed(3),+y.toFixed(3),+(-Math.cos(a)*d).toFixed(3)],l:[+(lx||0).toFixed(3),+ly.toFixed(3),+(lz||0).toFixed(3)]}};return {d:D,a:P(0),b:P(1)}};
+const cylOf=p=>[Math.atan2(p[0],-p[2]),Math.hypot(p[0],p[2])];
+function shotToF(s){const A=cylOf(s.a.p),Bc=cylOf(s.b.p);let da=Bc[0]-A[0];da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  return [s.d,k=>[A[0]+da*k,A[1]+(Bc[1]-A[1])*k,s.a.p[1]+(s.b.p[1]-s.a.p[1])*k,s.a.l[1]+(s.b.l[1]-s.a.l[1])*k,s.a.l[0]+(s.b.l[0]-s.a.l[0])*k,s.a.l[2]+(s.b.l[2]-s.a.l[2])*k]]}
+let HUB_CUSTOM=null;try{const j=JSON.parse(localStorage.getItem('hubShots')||'null');if(Array.isArray(j)&&j.length)HUB_CUSTOM=j.map(shotToF)}catch(e){}
+const menuC=()=>new THREE.Vector3(MS.ox+5,0,MS.oy+7);
+function admMenuEnter(){
+  if(!ADM.shots){try{ADM.shots=JSON.parse(localStorage.getItem('hubShots')||'null')}catch(e){}if(!Array.isArray(ADM.shots)||!ADM.shots.length)ADM.shots=SHOTS.map(shotFromF)}
+  ADM.hubWas=!$('hub').hidden;ADM.menuWas=!$('menu').hidden;$('hub').hidden=true;$('menu').hidden=true;$('cine').style.opacity=0;
+  if(!ADM.mg){const g=new THREE.Group(),sph=c=>new THREE.Mesh(new THREE.SphereGeometry(0.035,16,12),new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true})),
+      cone=c=>{const m=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.12,12),new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.geometry.rotateX(-Math.PI/2);return m};
+    ADM.mk={ca:cone(0x5de06a),la:sph(0xa8f0b0),cb:cone(0xff6a5a),lb:sph(0xffb0a8)};
+    const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]);
+    ADM.line=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xe8d47a,depthTest:false,transparent:true}));
+    Object.values(ADM.mk).forEach(m=>{m.renderOrder=999;g.add(m)});ADM.line.renderOrder=998;g.add(ADM.line);scene.add(g);ADM.mg=g}
+  ADM.mg.visible=true;ADM.fc=true;
+  if(camera.fov!==HUB_FOV){camera.fov=HUB_FOV;camera.updateProjectionMatrix()}
+  ADM.FC.pos.copy(camera.position);ADM.FC.yaw=camera.rotation.y;ADM.FC.pitch=camera.rotation.x;
+  ADM.shot=Math.min(ADM.shot,ADM.shots.length-1);admMkFromShot();admSelect('la')}
+function admMenuLeave(){if(ADM.mg)ADM.mg.visible=false;ADM.tc&&ADM.tc.detach();ADM.mplay=null;
+  if(HUB.on&&ADM.hubWas)$('hub').hidden=false;if(ADM.menuWas)$('menu').hidden=false;HUB.shot=-1}
+function admMkFromShot(){const s=ADM.shots[ADM.shot],C=menuC();if(!s||!ADM.mg)return;
+  const set=(m,v)=>m.position.set(C.x+v[0],v[1],C.z+v[2]);set(ADM.mk.ca,s.a.p);set(ADM.mk.la,s.a.l);set(ADM.mk.cb,s.b.p);set(ADM.mk.lb,s.b.l);
+  ADM.mk.ca.lookAt(ADM.mk.la.position);ADM.mk.cb.lookAt(ADM.mk.lb.position);
+  const a=ADM.line.geometry.attributes.position;[ADM.mk.ca,ADM.mk.la,ADM.mk.cb,ADM.mk.lb].forEach((m,i)=>a.setXYZ(i,m.position.x,m.position.y,m.position.z));
+  // líneas: inicio → su mira, fin → su mira
+  ADM.line.geometry.setIndex([0,1,2,3]);a.needsUpdate=true;$('admDur').value=s.d}
+function admMkToShot(){const s=ADM.shots[ADM.shot],C=menuC();if(!s)return;
+  const g=m=>[+(m.position.x-C.x).toFixed(3),+m.position.y.toFixed(3),+(m.position.z-C.z).toFixed(3)];
+  s.a.p=g(ADM.mk.ca);s.a.l=g(ADM.mk.la);s.b.p=g(ADM.mk.cb);s.b.l=g(ADM.mk.lb);admMkFromShot()}
+function admHere(which){const s=ADM.shots[ADM.shot],C=menuC(),p=ADM.FC.pos;s[which].p=[+(p.x-C.x).toFixed(3),+p.y.toFixed(3),+(p.z-C.z).toFixed(3)];
+  // la mira queda donde estás mirando, a la distancia del personaje
+  const d=Math.max(0.4,Math.hypot(p.x-C.x,p.z-C.z)),dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(ADM.FC.pitch,ADM.FC.yaw,0,'YXZ')),l=p.clone().addScaledVector(dir,d);
+  s[which].l=[+(l.x-C.x).toFixed(3),+l.y.toFixed(3),+(l.z-C.z).toFixed(3)];admMkFromShot();admMsg((which==='a'?'Inicio':'Fin')+' marcado desde la cámara libre.')}
+function admViewFrom(which){const s=ADM.shots[ADM.shot],C=menuC();admStop();ADM.fc=true;ADM.FC.pos.set(C.x+s[which].p[0],s[which].p[1],C.z+s[which].p[2]);
+  const d=new THREE.Vector3(C.x+s[which].l[0],s[which].l[1],C.z+s[which].l[2]).sub(ADM.FC.pos).normalize();ADM.FC.yaw=Math.atan2(-d.x,-d.z);ADM.FC.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)))}
+function admMenuTick(dt){
+  if(camera.fov!==HUB_FOV){camera.fov=HUB_FOV;camera.updateProjectionMatrix()}
+  if(ADM.mplay){const m=ADM.mplay;m.t+=dt;let s=ADM.shots[m.i];
+    if(m.t>s.d){if(m.all&&m.i<ADM.shots.length-1){m.i++;m.t=0;s=ADM.shots[m.i]}else{admStop();return}}
+    const [D,f]=shotToF(s),k=m.t/D,e=k*k*(3-2*k),[a,d,y,ly,lx,lz]=f(e),C=menuC();
+    camera.position.set(C.x+Math.sin(a)*d,y,C.z-Math.cos(a)*d);MV.c.set(C.x+lx,ly,C.z+lz);camera.lookAt(MV.c);
+    $('admPT').textContent='Plano '+(m.i+1)+' · '+m.t.toFixed(1)+' s';if(ADM.mg)ADM.mg.visible=false;return}
+  if(ADM.mg)ADM.mg.visible=true;admFly(dt);if(ADM.tc)ADM.tc.camera=camera}
+function admMenuCopy(){return JSON.stringify({tipo:'camara_menu',personaje:pick,
+  unidades:'metros desde los pies del personaje: x a su izquierda(+)/derecha, y altura, z hacia la cámara de frente(-); d = segundos',
+  planos:ADM.shots.map((s,i)=>({plano:i+1,segundos:s.d,inicio:{camara:s.a.p,mira:s.a.l},fin:{camara:s.b.p,mira:s.b.l}})),crudo:ADM.shots})}
+/* ---- interfaz ---- */
+function admUI(){if(!ADM.on)return;
+  $('admFree').textContent=ADM.fc?'👁 1ª PERSONA':'🎥 CÁMARA LIBRE';$('admFree').hidden=ADM.tab==='menu'||state!=='edit';
+  $('admMvPad').hidden=!(IS_MOBILE&&ADM.fc&&(state==='edit'||ADM.tab==='menu'));
+  $('admName').value=ADM.name;
+  const l=$('admKeys');l.innerHTML='';
+  ADM.keys.forEach((k,i)=>{const r=document.createElement('div');r.className='ak';
+    r.innerHTML='<button class="ab" data-k="'+i+'">'+k.t.toFixed(2)+' s</button><button class="ab x" data-del="'+i+'" aria-label="Borrar">✕</button>';l.appendChild(r)});
+  if(!ADM.keys.length)l.innerHTML='<p class="ah">Sin fotogramas. Pon la pose, elige el segundo y toca + FOTOGRAMA.</p>';
+  const sl=$('admShots');sl.innerHTML='';(ADM.shots||[]).forEach((s,i)=>{const b=document.createElement('button');b.className='ab'+(i===ADM.shot?' on':'');b.textContent='PLANO '+(i+1)+' · '+s.d+' s';b.onclick=()=>{ADM.shot=i;admStop();admMkFromShot();admUI()};sl.appendChild(b)});
+  $('admPoseInfo').textContent=CAM_POSE?'La cámara de fotos usa una pose guardada.':'La cámara de fotos usa la pose automática.'}
+{const A=$('adm');
+ ['pointerdown','touchstart','mousedown','wheel','keydown','keyup'].forEach(ev=>A.addEventListener(ev,e=>{if(ev==='keydown'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')return;e.stopPropagation()},{passive:true}));
+ A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sel){admSelect(d.sel);return}
+  if(d.base){if(state==='edit')admBase(d.base);return}
+  if(d.k!=null){admStop();const k=ADM.keys[+d.k];admApply(k.o);$('admT').value=k.t;admMsg('Pose del fotograma '+k.t+' s cargada. Muévela y toca + FOTOGRAMA para reemplazarla.');return}
+  if(d.del!=null){ADM.keys.splice(+d.del,1);admSave();admUI();return}
+  if(d.gm){ADM.mode=d.gm;ADM.tc&&ADM.tc.setMode(d.gm);document.querySelectorAll('#adm [data-gm]').forEach(x=>x.classList.toggle('on',x.dataset.gm===d.gm));return}});
+ $('admClose').onclick=closeAdm;$('admMin').onclick=()=>A.classList.toggle('min');
+ $('admTO').onclick=()=>admTab('obj');$('admTM').onclick=()=>admTab('menu');
+ $('admFree').onclick=()=>admFree(!ADM.fc);
+ $('admSpace').onclick=()=>{ADM.space=ADM.space==='local'?'world':'local';ADM.tc&&ADM.tc.setSpace(ADM.space);$('admSpace').textContent=ADM.space==='local'?'EJES: OBJETO':'EJES: MUNDO'};
+ $('admObjGo2').onclick=()=>{closeHub();$('menu').hidden=true;start();setTimeout(()=>admTab('obj'),60)};
+ $('admMenuGo2').onclick=()=>admMsg('Sal de la partida al menú principal y vuelve a escribir /Mewtty3.');
+ $('admKey').onclick=admKeyAdd;$('admPlay').onclick=admPlay;$('admStop').onclick=admStop;
+ $('admClear').onclick=()=>{if(!ADM.keys.length)return;ADM.keys=[];admSave();admUI();admMsg('Fotogramas borrados.')};
+ $('admName').oninput=e=>{ADM.name=e.target.value.slice(0,40);admSave()};
+ $('admCopy').onclick=()=>copyText(admCopyText(),'Copiado: pégalo en el chat del proyecto para que lo deje fijo en el juego.');
+ $('admPasteT').onclick=()=>{$('admPasteBox').hidden=!$('admPasteBox').hidden;$('admPaste').value=''};
+ $('admPasteOk').onclick=admPaste;
+ $('admPose').onclick=()=>{if(state!=='edit')return;const B=ADM.B;CAM_POSE={cam:readEyePose(PHC.model,B),...(AV.cur&&AV.cur.A[1]?{bd:readEyePose(AV.cur.A[1],B)}:{}),...(AV.cur&&AV.cur.A[0]?{bi:readEyePose(AV.cur.A[0],B)}:{})};
+   localStorage.setItem('camPose',JSON.stringify(CAM_POSE));admUI();admMsg('Pose guardada: la cámara de fotos se sostendrá así en el juego.')};
+ $('admPoseX').onclick=()=>{CAM_POSE=null;localStorage.removeItem('camPose');admUI();admMsg('Se quitó la pose guardada.')};
+ // menú
+ $('admA').onclick=()=>admHere('a');$('admB').onclick=()=>admHere('b');
+ $('admVA').onclick=()=>admViewFrom('a');$('admVB').onclick=()=>admViewFrom('b');
+ $('admDur').oninput=e=>{const s=ADM.shots[ADM.shot];if(s){s.d=Math.max(1,Math.min(30,+e.target.value||8));admUI()}};
+ $('admMP').onclick=()=>{ADM.tc&&ADM.tc.detach();ADM.mplay={i:ADM.shot,t:0,all:false}};
+ $('admMPA').onclick=()=>{ADM.tc&&ADM.tc.detach();ADM.mplay={i:0,t:0,all:true}};
+ $('admMStop').onclick=admStop;
+ $('admNew').onclick=()=>{const s=JSON.parse(JSON.stringify(ADM.shots[ADM.shot]||shotFromF(SHOTS[0])));ADM.shots.splice(ADM.shot+1,0,s);ADM.shot++;admMkFromShot();admUI();admMsg('Plano nuevo (copia del anterior). Muévelo a tu gusto.')};
+ $('admDel').onclick=()=>{if(ADM.shots.length<2){admMsg('Tiene que quedar al menos un plano.');return}ADM.shots.splice(ADM.shot,1);ADM.shot=Math.max(0,ADM.shot-1);admMkFromShot();admUI()};
+ $('admUse').onclick=()=>{localStorage.setItem('hubShots',JSON.stringify(ADM.shots));HUB_CUSTOM=ADM.shots.map(shotToF);HUB.order=[];admMsg('Listo: el menú principal de este navegador ya usa tus planos.')};
+ $('admReset').onclick=()=>{localStorage.removeItem('hubShots');HUB_CUSTOM=null;HUB.order=[];ADM.shots=SHOTS.map(shotFromF);ADM.shot=0;admMkFromShot();admUI();admMsg('Volvieron los planos originales.')};
+ $('admMCopy').onclick=()=>copyText(admMenuCopy(),'Copiado: pégalo en el chat del proyecto para que lo deje fijo en el juego.');
+ $('admMPaste').onclick=()=>{$('admPasteBox').hidden=!$('admPasteBox').hidden;$('admPaste').value=''};
+ // botones de movimiento de la cámara libre (mantener apretado)
+ document.querySelectorAll('#admMvPad [data-mv]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();keysMv(b.dataset.mv)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keysMv(null)))})}
+
 $('again').onclick=()=>{if(NET.room){$('over').hidden=true;$('menu').hidden=false;showRoom();return}state='over';start()};
 
 /* ---------- Bucle ---------- */
@@ -2218,7 +2598,7 @@ function updatePlayer(dt){
     camera.position.set(P.x+cy*sx,P.y+eye+vy,P.z-sy*sx);
     camera.rotation.set(P.pitch,P.yaw,roll+(sliding?0.05*Math.min(1,P.slideT*3):0));
   }
-  updateFlashlight(dt,P.y+eye,vy);
+  updateFlashlight(dt,P.y+eye,vy);updatePhotoCam(dt,P.y+eye,vy);
   $('stam').firstElementChild.style.width=(P.stam*100)+'%';
   $('stam').firstElementChild.style.background=P.tired?'#ff4a3d':'';
 }
@@ -2428,7 +2808,8 @@ function loop(){
   }else if(state==='pause'&&MP.active){
     // en línea la partida no se detiene: Clark y los demás siguen
     if(E.state!=='caught'){updateEntity(dt);holder.visible=true}netTick(dt);
-  }else if(state==='menu'&&MS.on){if(MS.mode==='hub')hubCam(dt);menuCam(dt,MS.mode==='hub');
+  }else if(state==='edit'){admTick(dt);
+  }else if(state==='menu'&&MS.on){if(ADM.on&&ADM.tab==='menu'){admMenuTick(dt);menuCam(dt,true)}else{if(MS.mode==='hub')hubCam(dt);menuCam(dt,MS.mode==='hub')}
   }else if(state==='menu'){
     camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(-0.05,P.yaw,0);
     if(AV.cur){AV.g.visible=true;const d=2.0,sd=innerWidth>760?0.55:0;AV.g.position.set(P.x-Math.sin(P.yaw)*d+Math.cos(P.yaw)*sd,0,P.z-Math.cos(P.yaw)*d-Math.sin(P.yaw)*sd);AV.g.rotation.y=P.yaw+Math.PI+Math.sin(performance.now()/1400)*0.5;animateAvatar(0,dt,0,false)}
