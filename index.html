@@ -114,7 +114,7 @@ body.mobile .keys{font-size:13px}
 #loadScr .lbox{z-index:1}
 /* fundido a negro (después de las cargas y entre planos de cámara) */
 #cine{position:fixed;inset:0;background:#000;pointer-events:none;z-index:29;opacity:0}
-#fade{position:fixed;inset:0;background:#000;pointer-events:none;z-index:80;opacity:0}
+#xfade{position:fixed;inset:0;background:#000;pointer-events:none;z-index:80;opacity:0}
 /* menú principal nuevo (con cuenta) */
 #hub{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:VT323,monospace;color:var(--ink)}
 #hub[hidden]{display:none}
@@ -271,7 +271,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 </div>
 <div id="joy"><i></i></div>
 
-<div id="cine"></div><div id="fade"></div>
+<div id="cine"></div><div id="xfade"></div>
 <div id="hub" hidden>
   <button id="hubUser" aria-label="Perfil"><img id="hubUserIc" alt=""><span id="hubUserN">Perfil</span></button><div id="hubTitle">MEWTTY BACKROOMS</div>
   <div id="hubTop"><button class="sq" id="hubCfg" title="Configuración" aria-label="Configuración">⚙</button><button class="sq" id="hubFs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
@@ -1695,7 +1695,7 @@ function closeHub(){HUB.on=false;$('hub').hidden=true}
 function enterGame(){ // después de tener cuenta
   cineFade(()=>{$('menu').hidden=true;openHub()})}
 let fading=false;
-function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('fade');c.style.transition='opacity '+ms+'ms ease';c.style.opacity=1;
+function cineFade(fn,ms=550){if(fading)return;fading=true;const c=$('xfade');c.style.transition='opacity '+ms+'ms ease';c.style.opacity=1;
   setTimeout(()=>{try{fn&&fn()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0;setTimeout(()=>{fading=false},ms+30)}))}},ms+60)}
 $('play').onclick=()=>{if(state==='pause'){start();return}
   if(NET.user||HUB.guest){enterGame();return}
@@ -1877,7 +1877,7 @@ function endGame(win,why){fadeEl.style.opacity=0;AV.g.visible=false;flReset();$(
 // pantalla de carga de 10 s antes de jugar (pedido de Mewtty), con porcentaje
 const LOAD_TXT=['Entrando al Nivel Amarillo…','Encendiendo los fluorescentes…','Escondiendo las notas…','Despertando a Clark…','Cuidado con los pasos…'];
 let loadingOn=false;
-function fromBlack(ms){const c=$('fade');fading=true;c.style.transition='none';c.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0;setTimeout(()=>{fading=false},ms+30)}))}
+function fromBlack(ms){const c=$('xfade');fading=true;c.style.transition='none';c.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity '+ms+'ms ease';c.style.opacity=0;setTimeout(()=>{fading=false},ms+30)}))}
 // pantalla completa automática: el navegador solo la permite tras un toque o una tecla, así que se pide con el primer toque
 {const goFS=()=>{removeEventListener('pointerdown',goFS,true);removeEventListener('keydown',goFS,true);const d=document,el=d.documentElement;
    if(d.fullscreenElement||d.webkitFullscreenElement)return;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
