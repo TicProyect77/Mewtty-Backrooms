@@ -74,6 +74,7 @@ button:disabled{opacity:.55;cursor:wait}
 #adm .ag{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#adm h4{margin:4px 0 0;font:400 16px VT323,monospace;letter-spacing:.1em;color:var(--y);opacity:.85}
 #adm input,#adm textarea{font:18px VT323,monospace;background:#0c0a04;color:var(--ink);border:1px solid rgba(243,236,200,.35);padding:3px 6px;min-width:0}#adm input[type=number]{width:70px}
 #adm textarea{width:100%;height:110px;font-size:14px}#adm .ah{margin:0;font-size:15px;opacity:.7}#adm .ak{display:inline-flex;gap:2px}
+#admTools{display:grid;gap:5px;padding:6px 8px;border-bottom:1px solid rgba(232,212,122,.25)}#admTools[hidden]{display:none}#admTools .ab{min-height:30px;padding:2px 7px}#admTools .gm{min-width:38px;font-size:20px}#admRot input{width:58px}#admRot[hidden]{display:none}#admRot span{opacity:.75}
 #admMsg{min-height:18px;color:var(--y);font-size:16px}#admPT{font-size:16px;opacity:.8}
 #admMvPad{position:fixed;left:12px;bottom:12px;z-index:57;display:grid;grid-template-columns:repeat(3,54px);gap:6px}#admMvPad[hidden]{display:none}
 #admMvPad button{height:54px;min-height:0;padding:0;font:22px/1 system-ui,sans-serif;background:rgba(0,0,0,.55);color:var(--ink);outline:1px solid rgba(243,236,200,.45);border-radius:8px;touch-action:none}
@@ -319,6 +320,10 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
 <div id="cine"></div><div id="xfade"></div><div id="phFlash"></div><div id="phFade"></div><div id="phVF" hidden><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="fc"></i><span class="tx">● FOTO</span><span class="tx tx2">FLASH</span></div>
 <div id="adm" hidden>
   <div class="ahd"><b>EDITOR (ADMIN)</b><button class="ab" id="admFree">🎥 CÁMARA LIBRE</button><button class="ab x" id="admMin" title="Minimizar" aria-label="Minimizar">▁</button><button class="ab x" id="admClose" aria-label="Cerrar">✕</button></div>
+  <div id="admTools">
+    <div class="ag"><button class="ab gm on" data-gm="translate" title="Mover" aria-label="Mover">✥</button><button class="ab gm" data-gm="rotate" title="Rotar" aria-label="Rotar">⟳</button><button class="ab gm" data-gm="scale" title="Escala" aria-label="Escala">⤢</button><button class="ab" id="admCtr" title="Pone el pivote en el centro del objeto, donde está ahora">⊕ CENTRAR PIVOTE</button><button class="ab" id="admSens" title="Sensibilidad al mover, rotar y escalar">SENS. 100%</button><button class="ab" id="admSpace">EJES: OBJETO</button></div>
+    <div class="ag" id="admRot" hidden><span>GRADOS</span>X <input id="admRX" type="number" step="1" min="0" max="360">Y <input id="admRY" type="number" step="1" min="0" max="360">Z <input id="admRZ" type="number" step="1" min="0" max="360"></div>
+  </div>
   <div class="atabs"><button class="ab on" id="admTO">OBJETOS Y ANIMACIONES</button><button class="ab" id="admTM">CÁMARA DEL MENÚ</button></div>
   <div class="abody">
     <div id="admObj">
@@ -328,7 +333,7 @@ body.mobile #tip{font-size:13px;min-height:2.6em}
         <div class="ag"><button class="ab" data-base="abajo">MANOS ABAJO</button><button class="ab" data-base="linterna">LINTERNA EN ALTO</button><button class="ab" data-base="camara">CÁMARA EN MANO</button></div>
         <h4>QUÉ MOVER</h4>
         <div class="ag"><button class="ab" data-sel="fl">LINTERNA</button><button class="ab" data-sel="ph">CÁMARA</button><button class="ab" data-sel="bd">BRAZO DER.</button><button class="ab" data-sel="bi">BRAZO IZQ.</button></div>
-        <div class="ag"><button class="ab on" data-gm="translate">✥ MOVER</button><button class="ab" data-gm="rotate">⟳ ROTAR</button><button class="ab" id="admSpace">EJES: OBJETO</button></div>
+        <p class="ah">Arriba: ✥ mover, ⟳ rotar, ⤢ escala (también con el editor minimizado).</p>
         <h4>ANIMACIÓN</h4>
         <div class="ag">Nombre <input id="admName" maxlength="40" style="flex:1"></div>
         <div class="ag">Segundo <input id="admT" type="number" step="0.05" min="0" value="0"><button class="ab go" id="admKey">+ FOTOGRAMA</button></div>
@@ -1684,9 +1689,9 @@ function applyEyePose(obj,pose,B,w=1){if(!pose)return;
   const wp=new THREE.Vector3(...pose.p).applyQuaternion(B.q).add(B.o),wq=B.q.clone().multiply(new THREE.Quaternion(...pose.q));
   obj.parent.updateMatrixWorld(true);
   const lp=obj.parent.worldToLocal(wp.clone()),lq=obj.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq);
-  obj.position.lerp(lp,w);obj.quaternion.slerp(lq,w)}
+  obj.position.lerp(lp,w);obj.quaternion.slerp(lq,w);if(pose.s)obj.scale.lerp(new THREE.Vector3(...pose.s),w)}
 function readEyePose(obj,B){obj.updateMatrixWorld(true);const wp=obj.getWorldPosition(new THREE.Vector3()),wq=obj.getWorldQuaternion(new THREE.Quaternion());
-  const qi=B.q.clone().invert();return {p:wp.sub(B.o).applyQuaternion(qi).toArray().map(v=>+v.toFixed(4)),q:qi.multiply(wq).toArray().map(v=>+v.toFixed(5))}}
+  const qi=B.q.clone().invert();return {p:wp.sub(B.o).applyQuaternion(qi).toArray().map(v=>+v.toFixed(4)),q:qi.multiply(wq).toArray().map(v=>+v.toFixed(5)),s:obj.scale.toArray().map(v=>+v.toFixed(4))}}
 function updatePhotoCam(dt,eye,vy){
   const c=AV.cur;
   PHC.cd=Math.max(0,PHC.cd-dt);
@@ -2355,7 +2360,8 @@ $('start').addEventListener('click',()=>{if(pendingAdj){pendingAdj=false;setTime
 const ADMIN_UID='rBuEcXmFBGTw1KwwQsf1zY59fJ83';
 function isAdmin(){if(NET.user)return !!(PROF.admin||NET.user.id===ADMIN_UID);return !NET.available&&!/github\.io$/.test(location.hostname)}
 const ADM={on:false,tab:'obj',tc:null,dragging:false,sel:null,mode:'translate',space:'local',fc:false,FC:{pos:new THREE.Vector3(),yaw:0,pitch:0},
-  B:null,eye:null,base:'linterna',keys:[],play:null,mv:{},look:null,shots:null,shot:0,mplay:null,mg:null,mk:{},hubWas:false,menuWas:false,name:'sacar linterna 1'};
+  B:null,eye:null,base:'linterna',keys:[],play:null,mv:{},look:null,shots:null,shot:0,mplay:null,mg:null,mk:{},hubWas:false,menuWas:false,name:'sacar linterna 1',
+  pv:null,tgt:null,rel:new THREE.Matrix4(),S0:null,sens:+(localStorage.getItem('admSens')||1),cOff:{}};
 const ADM_OBJ={fl:['LINTERNA',()=>FL.model],ph:['CÁMARA',()=>PHC.model],bd:['BRAZO DER.',()=>AV.cur&&AV.cur.A[1]],bi:['BRAZO IZQ.',()=>AV.cur&&AV.cur.A[0]]};
 const ADM_MK={ca:'CÁM. INICIO',la:'MIRA INICIO',cb:'CÁM. FIN',lb:'MIRA FIN'};
 try{const k=JSON.parse(localStorage.getItem('admAnim')||'null');if(k&&Array.isArray(k.keys)){ADM.keys=k.keys;ADM.name=k.name||ADM.name;ADM.base=k.base||ADM.base}}catch(e){}
@@ -2363,14 +2369,42 @@ const admMsg=t=>{$('admMsg').textContent=t||''};
 async function admTC(){if(ADM.tc)return ADM.tc;
   const m=await import('three/addons/controls/TransformControls.js');
   const tc=new m.TransformControls(camera,renderer.domElement);tc.setSize(IS_MOBILE?1.15:0.85);tc.setSpace(ADM.space);tc.setMode(ADM.mode);
-  tc.addEventListener('dragging-changed',e=>{ADM.dragging=e.value;if(!e.value)admChanged()});
-  tc.addEventListener('objectChange',()=>{if(ADM.tab==='menu')admMkToShot()});
-  scene.add(tc);ADM.tc=tc;return tc}
+  ADM.pv=new THREE.Object3D();scene.add(ADM.pv);
+  tc.addEventListener('dragging-changed',e=>{ADM.dragging=e.value;
+    if(e.value){const v=ADM.pv;ADM.S0={p:v.position.clone(),q:v.quaternion.clone(),s:v.scale.clone()}}else{ADM.S0=null;admChanged();admPivot();admRotUI()}});
+  tc.addEventListener('objectChange',admPvMoved);
+  scene.add(tc.getHelper?tc.getHelper():tc);ADM.tc=tc;return tc}
+/* El pivote es un objeto aparte: el objeto real lo sigue. Así se puede centrar el pivote y bajar la sensibilidad. */
+function admAttach(o){const tc=ADM.tc;ADM.tgt=o||null;if(!tc)return;if(!o){tc.detach();return}admPivot();tc.attach(ADM.pv);admRotUI()}
+function admPivot(){const o=ADM.tgt,v=ADM.pv;if(!o||!v)return;o.updateMatrixWorld(true);
+  const off=ADM.cOff[ADM.sel];v.position.copy(off?o.localToWorld(off.clone()):o.getWorldPosition(new THREE.Vector3()));
+  o.getWorldQuaternion(v.quaternion);v.scale.set(1,1,1);v.updateMatrixWorld(true);
+  ADM.rel.copy(v.matrixWorld).invert().multiply(o.matrixWorld)}
+function admPvMoved(){const o=ADM.tgt,v=ADM.pv;if(!o)return;const S0=ADM.S0,k=ADM.sens;
+  if(S0&&k<0.999){v.position.lerpVectors(S0.p,v.position,k);const tq=v.quaternion.clone();v.quaternion.copy(S0.q).slerp(tq,k);v.scale.lerpVectors(S0.s,v.scale,k)}
+  v.updateMatrixWorld(true);o.parent.updateMatrixWorld(true);
+  const m=new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(v.matrixWorld).multiply(ADM.rel);
+  m.decompose(o.position,o.quaternion,o.scale);o.updateMatrixWorld(true);
+  if(ADM.tab==='menu')admMkToShot();else admRotUI()}
+function admCenter(){const o=ADM.tgt;if(!o){admMsg('Primero elige qué mover.');return}o.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(o);if(b.isEmpty()){admMsg('Ese objeto no tiene tamaño para centrar.');return}
+  ADM.cOff[ADM.sel]=o.worldToLocal(b.getCenter(new THREE.Vector3()));admPivot();admMsg('Pivote centrado en el objeto.')}
+const admDeg=v=>Math.round(((v*57.29578)%360+360)%360);
+function admRotUI(){const o=ADM.tgt;$('admRot').hidden=!(ADM.mode==='rotate'&&o&&ADM.tab==='obj'&&ADM.B);if($('admRot').hidden)return;
+  if([$('admRX'),$('admRY'),$('admRZ')].includes(document.activeElement))return;
+  const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...readEyePose(o,ADM.B).q),'YXZ');
+  $('admRX').value=admDeg(e.x);$('admRY').value=admDeg(e.y);$('admRZ').value=admDeg(e.z)}
+function admRotSet(){const o=ADM.tgt;if(!o||!ADM.B)return;const r=i=>(+$(i).value||0)/57.29578,pose=readEyePose(o,ADM.B);
+  // gira sobre el pivote: el punto del pivote se queda quieto
+  const pv0=ADM.pv.position.clone(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(r('admRX'),r('admRY'),r('admRZ'),'YXZ'));
+  pose.q=q.toArray();applyEyePose(o,pose,ADM.B,1);o.updateMatrixWorld(true);
+  const off=ADM.cOff[ADM.sel];if(off){const now=o.localToWorld(off.clone());o.position.add(o.parent.worldToLocal(pv0.clone()).sub(o.parent.worldToLocal(now)))}
+  admPivot();admChanged()}
 function admSelect(id){ADM.sel=id;const tc=ADM.tc;
   document.querySelectorAll('#adm [data-sel]').forEach(b=>b.classList.toggle('on',b.dataset.sel===id));
   if(!tc)return;let o=null;
   if(ADM.tab==='obj'&&ADM_OBJ[id])o=ADM_OBJ[id][1]();else if(ADM.tab==='menu'&&ADM.mk[id])o=ADM.mk[id];
-  if(o){tc.attach(o);if(ADM.tab==='menu'&&id[0]==='l'){tc.setMode('translate')}else tc.setMode(ADM.mode)}else tc.detach()}
+  tc.setMode(ADM.tab==='menu'&&(id[0]==='l'||ADM.mode==='scale')?'translate':ADM.mode);admAttach(o)}
 /* abrir / cerrar */
 async function openAdm(){
   if(!isAdmin()){chatSys('Este comando es solo para administradores.');return}
@@ -2379,7 +2413,7 @@ async function openAdm(){
   try{await admTC()}catch(e){admMsg('No se pudo cargar el pivote: '+e.message)}
   if(state==='play'||state==='pause'){admTab('obj')}else admTab(state==='menu'&&MS.on?'menu':'obj')}
 function closeAdm(){
-  admStop();ADM.tc&&ADM.tc.detach();if(ADM.mg)ADM.mg.visible=false;
+  admStop();ADM.tc&&ADM.tc.detach();ADM.tgt=null;if(ADM.mg)ADM.mg.visible=false;
   if(state==='edit'){if(AV.cur)AV.cur.head.forEach(o=>o.visible=false);ADM.fc=false;$('hud').hidden=false;state='pause';start()}
   if(ADM.tab==='menu'&&state==='menu')admMenuLeave();
   ADM.on=false;$('adm').hidden=true;$('admMvPad').hidden=true;keysMv(null)}
@@ -2422,7 +2456,7 @@ function admAt(t){const K=ADM.keys;if(!K.length)return null;if(t<=K[0].t)return 
   let i=0;while(K[i+1].t<t)i++;const a=K[i],b=K[i+1],f=(t-a.t)/Math.max(1e-4,b.t-a.t),out={};
   for(const id in a.o){const A=a.o[id],Bk=b.o[id];if(!Bk){out[id]=A;continue}
     const q=new THREE.Quaternion(...A.q).slerp(new THREE.Quaternion(...Bk.q),f);
-    out[id]={p:A.p.map((v,j)=>v+(Bk.p[j]-v)*f),q:q.toArray(),v:f<0.5?A.v:Bk.v}}
+    out[id]={p:A.p.map((v,j)=>v+(Bk.p[j]-v)*f),q:q.toArray(),v:f<0.5?A.v:Bk.v,...(A.s&&Bk.s?{s:A.s.map((v,j)=>v+(Bk.s[j]-v)*f)}:{})}}
   return out}
 function admKeyAdd(){const t=Math.max(0,+$('admT').value||0),o=admCapture(),i=ADM.keys.findIndex(k=>Math.abs(k.t-t)<1e-3);
   if(i>=0)ADM.keys[i].o=o;else ADM.keys.push({t,o});ADM.keys.sort((a,b)=>a.t-b.t);
@@ -2433,7 +2467,7 @@ function admStop(){if(ADM.play){ADM.play=null;admSelect(ADM.sel)}if(ADM.mplay){A
 function admChanged(){if(ADM.tab==='menu')admMkToShot()}
 const r2=v=>+v.toFixed(1);
 function admReadable(o){const out={};for(const [id,p] of Object.entries(o)){const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...p.q),'YXZ');
-  out[ADM_OBJ[id][0].toLowerCase()]={pos_cm:[r2(p.p[0]*100),r2(p.p[1]*100),r2(-p.p[2]*100)],rot_grados:[r2(e.x*57.2958),r2(e.y*57.2958),r2(e.z*57.2958)],...(id==='fl'||id==='ph'?{visible:p.v}:{})}}return out}
+  out[ADM_OBJ[id][0].toLowerCase()]={pos_cm:[r2(p.p[0]*100),r2(p.p[1]*100),r2(-p.p[2]*100)],rot_grados:[r2(e.x*57.2958),r2(e.y*57.2958),r2(e.z*57.2958)],...(p.s?{escala:p.s.map(v=>+v.toFixed(3))}:{}),...(id==='fl'||id==='ph'?{visible:p.v}:{})}}return out}
 function admCopyText(){const now=admCapture();
   return JSON.stringify({tipo:'animacion',nombre:ADM.name,pose_base:ADM.base,personaje:pick,
     unidades:'pos_cm desde los ojos: x derecha, y arriba, z adelante; rot_grados (X,Y,Z orden YXZ) relativos a la vista',
@@ -2476,6 +2510,7 @@ function admTick(dt){
     const fw=FL.model.localToWorld(new THREE.Vector3(0,0,-FL.len/2-1));FL.spot.position.copy(FL.lens);FL.hot.position.copy(FL.lens);
     FL.spot.target.position.copy(fw).sub(FL.lens).multiplyScalar(10).add(FL.lens);FL.spot.target.updateMatrixWorld();FL.spot.intensity=27.6;FL.hot.intensity=41.4;if(FL.glow)FL.glow.material.opacity=0.7}
   else{FL.spot.intensity=0;FL.hot.intensity=0}
+  if(ADM.tgt&&!ADM.dragging&&ADM.tc&&ADM.tc.object)admPivot();
   if(ADM.tc)ADM.tc.camera=camera}
 /* ---- CÁMARA DEL MENÚ ---- */
 const shotFromF=([D,f])=>{const P=k=>{const [a,d,y,ly,lx,lz]=f(k);return {p:[+(Math.sin(a)*d).toFixed(3),+y.toFixed(3),+(-Math.cos(a)*d).toFixed(3)],l:[+(lx||0).toFixed(3),+ly.toFixed(3),+(lz||0).toFixed(3)]}};return {d:D,a:P(0),b:P(1)}};
@@ -2521,7 +2556,7 @@ function admMenuTick(dt){
     const [D,f]=shotToF(s),k=m.t/D,e=k*k*(3-2*k),[a,d,y,ly,lx,lz]=f(e),C=menuC();
     camera.position.set(C.x+Math.sin(a)*d,y,C.z-Math.cos(a)*d);MV.c.set(C.x+lx,ly,C.z+lz);camera.lookAt(MV.c);
     $('admPT').textContent='Plano '+(m.i+1)+' · '+m.t.toFixed(1)+' s';if(ADM.mg)ADM.mg.visible=false;return}
-  if(ADM.mg)ADM.mg.visible=true;admFly(dt);if(ADM.tc)ADM.tc.camera=camera}
+  if(ADM.mg)ADM.mg.visible=true;admFly(dt);if(ADM.tgt&&!ADM.dragging&&ADM.tc&&ADM.tc.object)admPivot();if(ADM.tc)ADM.tc.camera=camera}
 function admMenuCopy(){return JSON.stringify({tipo:'camara_menu',personaje:pick,
   unidades:'metros desde los pies del personaje: x a su izquierda(+)/derecha, y altura, z hacia la cámara de frente(-); d = segundos',
   planos:ADM.shots.map((s,i)=>({plano:i+1,segundos:s.d,inicio:{camara:s.a.p,mira:s.a.l},fin:{camara:s.b.p,mira:s.b.l}})),crudo:ADM.shots})}
@@ -2543,7 +2578,12 @@ function admUI(){if(!ADM.on)return;
   if(d.base){if(state==='edit')admBase(d.base);return}
   if(d.k!=null){admStop();const k=ADM.keys[+d.k];admApply(k.o);$('admT').value=k.t;admMsg('Pose del fotograma '+k.t+' s cargada. Muévela y toca + FOTOGRAMA para reemplazarla.');return}
   if(d.del!=null){ADM.keys.splice(+d.del,1);admSave();admUI();return}
-  if(d.gm){ADM.mode=d.gm;ADM.tc&&ADM.tc.setMode(d.gm);document.querySelectorAll('#adm [data-gm]').forEach(x=>x.classList.toggle('on',x.dataset.gm===d.gm));return}});
+  if(d.gm){ADM.mode=d.gm;if(ADM.tc)ADM.tc.setMode(ADM.tab==='menu'&&(d.gm==='scale'||(ADM.sel||'')[0]==='l')?'translate':d.gm);document.querySelectorAll('#adm [data-gm]').forEach(x=>x.classList.toggle('on',x.dataset.gm===d.gm));
+    if(ADM.tab==='menu'&&d.gm==='scale')admMsg('Los marcadores de la cámara del menú solo se mueven.');admRotUI();return}});
+ const sensL=[1,0.5,0.25,0.1],sensT=()=>{$('admSens').textContent='SENS. '+Math.round(ADM.sens*100)+'%'};if(!sensL.includes(ADM.sens))ADM.sens=1;sensT();
+ $('admSens').onclick=()=>{ADM.sens=sensL[(sensL.indexOf(ADM.sens)+1)%sensL.length];localStorage.setItem('admSens',ADM.sens);sensT();admMsg('Sensibilidad '+Math.round(ADM.sens*100)+'%: el objeto se mueve '+(ADM.sens<1?'más lento':'normal')+' al arrastrar el pivote.')};
+ $('admCtr').onclick=admCenter;
+ ['admRX','admRY','admRZ'].forEach(i=>{$(i).addEventListener('change',admRotSet);$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){admRotSet();e.target.blur()}})});
  $('admClose').onclick=closeAdm;$('admMin').onclick=()=>A.classList.toggle('min');
  $('admTO').onclick=()=>admTab('obj');$('admTM').onclick=()=>admTab('menu');
  $('admFree').onclick=()=>admFree(!ADM.fc);
