@@ -3103,7 +3103,7 @@ function voxPlay(k,ctx,dest,vol,duck,cb){if(!ctx)return;const go=b=>{if(cb)cb(b)
   const key=k+(ctx===UIA.ctx?'u':'g');if(VOX.buf[key]){go(VOX.buf[key]);return}
   try{ctx.decodeAudioData(Uint8Array.from(atob(VOZ[k]),c=>c.charCodeAt(0)).buffer,b=>{VOX.buf[key]=b;go(b)},()=>{})}catch(e){}}
 function voxShop(){uiAudioInit();if(!UIA.ctx)return;if(UIA.ctx.state==='suspended')UIA.ctx.resume();voxPlay(['p1','p2','p3','p4'][Math.min(3,VOX.n)],UIA.ctx,UIA.ctx.destination,1,true);VOX.n++}
-const VSUB={frio:'Qué frío hace aquí...',congelando:'Me estoy congelando...',shh:'Shh...',shhsil:'Shh... silence.',shhnn:'Shh... no noise.',ugh1:'Ugh. My eyes hurt.',ugh2:'Ugh, my eyes...'};
+const VSUB={frio:'Hace mucho frío aquí.',congelando:'Me estoy congelando aquí.',shh:'Shh...',shhsil:'Shh... silence.',shhnn:'Shh... no noise.',ugh1:'Ugh. My eyes hurt.',ugh2:'Ugh, my eyes...'};
 let vsubT=0;
 function vsubShow(t,d){const el=$('vsub'),m=$('msg');el.textContent=t;
   const r=m.getBoundingClientRect();if(r.height>0)el.style.bottom=Math.max(8,innerHeight-r.top+8)+'px';
