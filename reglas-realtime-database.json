@@ -20,6 +20,15 @@
             ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && (($c === 'foto' && newData.parent().parent().child('coins').val() <= data.parent().parent().child('coins').val() - 250) || ($c === 'felino' && newData.parent().parent().child('coins').val() <= data.parent().parent().child('coins').val() - 450))"
           }
         },
+        "anims": {
+          "$a": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && $a === 'tactica' && newData.parent().parent().child('coins').val() <= data.parent().parent().child('coins').val() - 50"
+          }
+        },
+        "eqa": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.parent().child('anims').child(newData.val()).val() === true"
+        },
         "eqc": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isString() && newData.parent().child('classes').child(newData.val()).val() === true"
